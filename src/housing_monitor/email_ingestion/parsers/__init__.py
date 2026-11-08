@@ -15,6 +15,7 @@ from .immoscout24 import parse_email as parse_immoscout_email
 from .lookmove import parse_email as parse_lookmove_email
 from .newhome import parse_email as parse_newhome_email
 from .properstar import parse_email as parse_properstar_email
+from ..model import extract_npa
 
 # Keep the legacy site name working explicitly for immobilien emails.
 from .properstar import parse_email as _properstar_alias
@@ -150,7 +151,11 @@ def parse_email(msg):
 
     source = detect_source_site(msg)
     parser = PARSER_MAP.get(source, parse_immoscout_email)
-    return parser(msg)
+    entries = parser(msg)
+    for entry in entries:
+        if entry.get('npa') is None:
+            entry['npa'] = extract_npa(entry.get('address'))
+    return entries
 
 
 __all__ = [

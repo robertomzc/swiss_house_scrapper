@@ -5,6 +5,7 @@ import os
 from datetime import datetime, timezone
 from tempfile import NamedTemporaryFile
 from typing import Dict
+from urllib.parse import urlsplit
 
 from .model import Listing, Observation, build_property_key
 
@@ -92,6 +93,11 @@ def upsert(listings: Dict[str, Listing], new_listing: Listing, observation: Obse
         listings[key] = new_listing
         return
 
+    if new_listing.url and urlsplit(new_listing.url).path not in ('', '/'):
+        existing_url_path = urlsplit(existing.url or '').path
+        if existing_url_path in ('', '/'):
+            existing.url = new_listing.url
+
     if new_listing.address and not existing.address:
         existing.address = new_listing.address
     if new_listing.title and not existing.title:
@@ -104,6 +110,8 @@ def upsert(listings: Dict[str, Listing], new_listing: Listing, observation: Obse
         existing.commune = new_listing.commune
     if new_listing.canton and not existing.canton:
         existing.canton = new_listing.canton
+    if new_listing.npa is not None and existing.npa is None:
+        existing.npa = new_listing.npa
 
     classified = _classify_observation(existing, observation)
     if classified.kind == "duplicate":

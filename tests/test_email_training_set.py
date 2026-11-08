@@ -1,4 +1,5 @@
 import json
+import re
 from collections import Counter
 from email import policy
 from email.parser import BytesParser
@@ -8,7 +9,11 @@ import pytest
 
 import housing_monitor.email_ingestion.parsers as email_parsers
 from housing_monitor.email_ingestion.parsers import parse_email
-from housing_monitor.email_ingestion.parsers.common import extract_address, extract_price
+from housing_monitor.email_ingestion.parsers.common import (
+    email_to_text,
+    extract_address,
+    extract_price,
+)
 
 
 TRAINING_SET = Path(__file__).parents[1] / 'data' / 'email_training_set'
@@ -42,6 +47,10 @@ def test_training_listing_count_and_numeric_fields_match_expected(email_path):
     )
     message = BytesParser(policy=policy.default).parsebytes(email_path.read_bytes())
     parsed = parse_email(message)
+    email_npas = {
+        int(npa)
+        for npa in re.findall(r'(?<!\d)\d{4}(?!\d)', email_to_text(message))
+    }
 
     expected_signatures = Counter(
         (
@@ -49,6 +58,7 @@ def test_training_listing_count_and_numeric_fields_match_expected(email_path):
             listing.get('surface_m2'),
             (listing.get('observations') or [{}])[-1].get('price'),
             listing.get('address'),
+            listing.get('npa') if listing.get('npa') in email_npas else None,
             listing.get('title'),
         )
         for listing in expected
@@ -59,6 +69,7 @@ def test_training_listing_count_and_numeric_fields_match_expected(email_path):
             listing.get('surface_m2'),
             listing.get('price'),
             listing.get('address'),
+            listing.get('npa'),
             listing.get('title'),
         )
         for listing in parsed
@@ -89,6 +100,26 @@ def test_immoscout_training_urls_match_listings_not_municipality_guide():
     assert '/buy/4003567001?' in urls_by_address['1041 Poliez-Pittet']
     assert all('municipality-guide' not in url for url in urls_by_address.values())
     assert all('utm_content=557cdc01-' in url for url in urls_by_address.values())
+
+
+@pytest.mark.parametrize(
+    'sample',
+    [
+        'comparis/comparis_001.eml',
+        'comparis/comparis_002.eml',
+    ],
+)
+def test_comparis_training_urls_match_listing_cards(sample):
+    email_path = TRAINING_SET / sample
+    message = BytesParser(policy=policy.default).parsebytes(email_path.read_bytes())
+    parsed = parse_email(message)
+
+    assert parsed
+    assert all(
+        listing['url']
+        and listing['url'].startswith('https://links.comparis.ch/s/c/')
+        for listing in parsed
+    )
 
 
 @pytest.mark.parametrize(
@@ -175,3 +206,20 @@ def test_properstar_district_address_does_not_include_listing_title():
     assert {listing['address'] for listing in district_listings} == {
         'Lausanne (district)'
     }
+
+
+def test_comparis_listing_without_specific_url_has_no_url():
+    from email.message import EmailMessage
+
+    message = EmailMessage()
+    message.set_content(
+        'Lumineux appartement\n'
+        'CHF 900,000\n'
+        '1003 Lausanne\n'
+        '4.5 rooms | 110 m²\n'
+    )
+
+    parsed = email_parsers.parse_comparis_email(message)
+
+    assert len(parsed) == 1
+    assert parsed[0]['url'] is None

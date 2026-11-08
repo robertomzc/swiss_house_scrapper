@@ -119,3 +119,97 @@ def test_upsert_records_price_change_observation():
     stored = next(iter(listings.values()))
     assert any(o.kind == 'price_change' for o in stored.observations)
     assert stored.observations[-1].kind == 'price_change'
+
+
+def test_upsert_replaces_homepage_url_with_listing_url_without_downgrading():
+    listings = {}
+    now = datetime.now(timezone.utc)
+    observation = Observation(observed_at=now, price=850000, source='immoscout24')
+
+    upsert(
+        listings,
+        Listing(
+            url='https://www.immoscout24.ch',
+            source_site='immoscout24',
+            address='Grand-Rue, 1302 Vufflens-la-Ville',
+            rooms=4.5,
+            surface_m2=112,
+        ),
+        observation,
+    )
+    upsert(
+        listings,
+        Listing(
+            url='https://www.immoscout24.ch/buy/4003567023',
+            source_site='immoscout24',
+            address='Grand-Rue, 1302 Vufflens-la-Ville',
+            rooms=4.5,
+            surface_m2=112,
+        ),
+        observation,
+    )
+    upsert(
+        listings,
+        Listing(
+            url=None,
+            source_site='immoscout24',
+            address='Grand-Rue, 1302 Vufflens-la-Ville',
+            rooms=4.5,
+            surface_m2=112,
+        ),
+        observation,
+    )
+
+    stored = next(iter(listings.values()))
+    assert stored.url == 'https://www.immoscout24.ch/buy/4003567023'
+
+
+def test_listing_infers_npa_from_legacy_address():
+    listing = Listing.from_dict(
+        {
+            'url': None,
+            'source_site': 'comparis',
+            'address': '1003 Lausanne',
+        }
+    )
+
+    assert listing.npa == 1003
+
+
+def test_listing_does_not_treat_a_four_digit_street_number_as_an_npa():
+    listing = Listing(
+        url=None,
+        source_site='comparis',
+        address='Route de Lausanne 1234',
+    )
+
+    assert listing.npa is None
+
+
+def test_upsert_fills_missing_npa_from_new_email():
+    listings = {}
+    now = datetime.now(timezone.utc)
+    observation = Observation(observed_at=now, price=800000, source='comparis')
+
+    upsert(
+        listings,
+        Listing(
+            url=None,
+            source_site='comparis',
+            address='Route du Lac 11',
+        ),
+        observation,
+    )
+    upsert(
+        listings,
+        Listing(
+            url=None,
+            source_site='comparis',
+            address='Route du Lac 11',
+            npa=1026,
+        ),
+        observation,
+    )
+
+    stored = next(iter(listings.values()))
+    assert stored.npa == 1026

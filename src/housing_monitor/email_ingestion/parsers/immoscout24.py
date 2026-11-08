@@ -116,7 +116,10 @@ def _extract_tracking_urls(text: str) -> list[str]:
         if any(token in lower for token in ['search-alerts', 'municipality-guide', 'unsubscribe', 'cancel?']):
             continue
         if 'sendgrid.net' in lower or 'immoscout24.ch' in lower:
-            urls.append(candidate.rstrip(')'))
+            candidate = candidate.rstrip('.,;')
+            while candidate.endswith(')') and candidate.count(')') > candidate.count('('):
+                candidate = candidate[:-1]
+            urls.append(candidate)
     return urls
 
 
@@ -256,7 +259,7 @@ def parse_email(msg: EmailMessage) -> list[dict]:
         if result['price'] is None and result['surface_m2'] is None and result['address'] is None:
             continue
         index = len(entries)
-        result['url'] = urls[index] if index < len(urls) else (urls[0] if urls else 'https://www.immoscout24.ch')
+        result['url'] = urls[index] if index < len(urls) else None
         result['source_site'] = 'immoscout24'
         result['source'] = 'email_alert'
         result['title'] = _listing_title(result)

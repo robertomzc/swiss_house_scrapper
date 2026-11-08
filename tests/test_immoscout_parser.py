@@ -83,3 +83,18 @@ def test_tracking_redirect_to_municipality_guide_is_not_a_listing_url(monkeypatc
     )
 
     assert urls == []
+
+
+def test_listing_without_specific_url_has_no_url():
+    msg = make_email(
+        'Here is a new property that meets your search criteria.\n\n'
+        '1081 Montpreveyres\n'
+        '77 m2\n'
+        '3.5 rooms\n'
+        'CHF 740,000.–\n'
+    )
+
+    entries = parse_email(msg)
+
+    assert len(entries) == 1
+    assert entries[0]['url'] is None
