@@ -4,28 +4,64 @@ import json
 import math
 import re
 from collections import Counter
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 from statistics import mean, median
 from typing import Any, Iterable
 from urllib.parse import urlsplit
 
+from housing_monitor.email_ingestion.model import extract_npa
 
-_LAUSANNE_POSTCODE_CENTERS = {
-    "1000": (46.5291, 6.6524),
+
+_POSTCODE_CENTERS = {
+    "1000": (46.566047, 6.689296),
     "1000-25": (46.5737, 6.6987),
     "1000-26": (46.5534, 6.6971),
     "1000-27": (46.5417, 6.6815),
-    "1003": (46.5200, 6.6300),
-    "1004": (46.5285, 6.6187),
-    "1005": (46.5199, 6.6425),
+    "1003": (46.520032, 6.630497),
+    "1004": (46.528907, 6.617826),
+    "1005": (46.521731, 6.643181),
     "1006": (46.5112, 6.6371),
     "1007": (46.5177, 6.6090),
-    "1010": (46.5362, 6.6589),
+    "1008": (46.544952, 6.600776),
+    "1009": (46.488358, 6.655733),
+    "1010": (46.537748, 6.655255),
     "1011": (46.5249, 6.6431),
-    "1012": (46.5263, 6.6570),
+    "1012": (46.527150, 6.656556),
     "1015": (46.5211, 6.5759),
     "1018": (46.5379, 6.6293),
+    "1020": (46.535285, 6.589667),
+    "1022": (46.528476, 6.575775),
+    "1023": (46.556303, 6.577761),
+    "1026": (46.534817, 6.538241),
+    "1028": (46.494107, 6.529111),
+    "1030": (46.553432, 6.550766),
+    "1033": (46.582176, 6.595760),
+    "1036": (46.591205, 6.567349),
+    "1040": (46.646880, 6.630558),
+    "1041": (46.630980, 6.680325),
+    "1052": (46.559325, 6.638705),
+    "1055": (46.598163, 6.691728),
+    "1062": (46.653623, 6.739940),
+    "1066": (46.550708, 6.668504),
+    "1070": (46.494461, 6.777825),
+    "1072": (46.538327, 6.763261),
+    "1077": (46.573747, 6.780229),
+    "1081": (46.581283, 6.730502),
+    "1090": (46.521525, 6.705366),
+    "1091": (46.505129, 6.724871),
+    "1095": (46.487557, 6.688063),
+    "1110": (46.494968, 6.505451),
+    "1112": (46.530336, 6.496816),
+    "1124": (46.586053, 6.511944),
+    "1302": (46.575418, 6.537313),
+    "1304": (46.613493, 6.496868),
+    "1306": (46.628589, 6.549652),
+    "1315": (46.654509, 6.504814),
+    "1510": (46.668096, 6.790222),
+    "1608": (46.577559, 6.847400),
+    "1615": (46.528903, 6.848123),
+    "1673": (46.607146, 6.816060),
 }
 
 _LISTING_FIELDS = (
@@ -56,7 +92,10 @@ def _as_listing_records(entries: Iterable[Any]) -> list[dict[str, Any]]:
         if hasattr(item, "to_dict"):
             item = item.to_dict()
         if isinstance(item, dict):
-            records.append(item)
+            record = dict(item)
+            if record.get("npa") is None:
+                record["npa"] = extract_npa(record.get("address"))
+            records.append(record)
     return records
 
 
@@ -100,31 +139,23 @@ def _listing_url(record: dict[str, Any]) -> str | None:
     return value
 
 
-def _lausanne_postcode(record: dict[str, Any]) -> str | None:
-    explicit_postcode = record.get("npa")
-    candidates = [str(explicit_postcode)] if explicit_postcode else []
-    candidates.extend(str(record.get(field) or "") for field in ("address", "title", "commune"))
+def _postcode_for_record(record: dict[str, Any]) -> str | None:
+    candidates = [str(record.get(field) or "") for field in ("address", "title", "commune")]
     for candidate in candidates:
         district = re.search(r"\b1000\s+lausanne\s+(25|26|27)\b", candidate, re.IGNORECASE)
         if district:
             return f"1000-{district.group(1)}"
-        match = re.search(
-            r"(?<!\d)(1000|1003|1004|1005|1006|1007|1010|1011|1012|1015|1018)(?!\d)",
-            candidate,
-        )
-        if match:
-            return match.group(1)
+    explicit_postcode = record.get("npa")
+    if explicit_postcode is not None and str(explicit_postcode) in _POSTCODE_CENTERS:
+        return str(explicit_postcode)
+    for candidate in candidates:
+        postcode = extract_npa(candidate)
+        if postcode is not None and str(postcode) in _POSTCODE_CENTERS:
+            return str(postcode)
     return None
 
 
-def _lausanne_map_location(record: dict[str, Any], index: int) -> tuple[float, float, str] | None:
-    location = " ".join(
-        str(record.get(field) or "") for field in ("address", "title", "commune", "npa")
-    ).lower()
-    postcode = _lausanne_postcode(record)
-    if postcode is None and "lausanne" not in location:
-        return None
-
+def _map_location(record: dict[str, Any], index: int) -> tuple[float, float, str] | None:
     latitude = record.get("lat")
     longitude = record.get("lng")
     if latitude is not None and longitude is not None:
@@ -133,16 +164,17 @@ def _lausanne_map_location(record: dict[str, Any], index: int) -> tuple[float, f
         if math.isfinite(latitude) and math.isfinite(longitude):
             return latitude, longitude, "Exact listing coordinates"
 
-    if postcode is None:
+    postcode = _postcode_for_record(record)
+    center = _POSTCODE_CENTERS.get(postcode) if postcode is not None else None
+    if center is None:
         return None
 
-    latitude, longitude = _LAUSANNE_POSTCODE_CENTERS[postcode]
+    latitude, longitude = center
     angle = index * 2.399963229728653
     radius = 0.00035 + (index % 5) * 0.00012
     latitude += math.sin(angle) * radius
     longitude += math.cos(angle) * radius / math.cos(math.radians(latitude))
-    postcode_label = postcode.replace("-", ", district ")
-    return latitude, longitude, f"Approximate center of Lausanne {postcode_label}"
+    return latitude, longitude, f"Approximate center of postal code {postcode}"
 
 
 def _listing_details(record: dict[str, Any]) -> str:
@@ -298,7 +330,16 @@ def _format_axis_value(value: float) -> str:
 
 
 def _tooltip_text(point: dict[str, Any]) -> str:
-    return re.sub(r"<br>|</?b>", "\n", str(point.get("tooltip") or ""))
+    formatted = re.sub(r"<br>", "\n", str(point.get("tooltip") or ""))
+    return unescape(re.sub(r"</?b>", "", formatted))
+
+
+def _tooltip_attributes(point: dict[str, Any], color: str) -> str:
+    tooltip = escape(_tooltip_text(point), quote=True).replace("\n", "&#10;")
+    return (
+        f'data-tooltip="{tooltip}" '
+        f'data-tooltip-color="{escape(color, quote=True)}"'
+    )
 
 
 def _svg_scatter_chart(
@@ -364,16 +405,19 @@ def _svg_scatter_chart(
     for point, x_value, y_value in chart_points:
         x = left + (x_value - x_min) / (x_max - x_min) * plot_width
         y = top + plot_height - (y_value - y_min) / (y_max - y_min) * plot_height
-        title = escape(_tooltip_text(point))
+        url = point.get("url")
+        tooltip_attributes = _tooltip_attributes(point, color)
+        focus_attribute = "" if url else ' tabindex="0"'
+        circle_tooltip_attributes = "" if url else f" {tooltip_attributes}"
         circle = (
             f'<circle class="scatter-point" cx="{x:.2f}" cy="{y:.2f}" r="6" '
-            f'fill="{color}" aria-label="{escape(str(point.get("title") or "Listing"), quote=True)}">'
-            f"<title>{title}</title></circle>"
+            f'fill="{color}" aria-label="{escape(str(point.get("title") or "Listing"), quote=True)}"'
+            f'{focus_attribute}{circle_tooltip_attributes}></circle>'
         )
-        url = point.get("url")
         if url:
             pieces.append(
-                f'<a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">{circle}</a>'
+                f'<a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer" '
+                f'{tooltip_attributes}>{circle}</a>'
             )
         else:
             pieces.append(circle)
@@ -383,35 +427,65 @@ def _svg_scatter_chart(
 
 def _svg_map(map_data: list[dict[str, Any]]) -> str:
     width, height = 800, 500
-    west, east, south, north = 6.54, 6.73, 46.49, 46.57
+    valid_points = [
+        point
+        for point in map_data
+        if math.isfinite(point["lat"]) and math.isfinite(point["lng"])
+    ]
+    if valid_points:
+        longitudes = [point["lng"] for point in valid_points]
+        latitudes = [point["lat"] for point in valid_points]
+        center_longitude = (min(longitudes) + max(longitudes)) / 2
+        center_latitude = (min(latitudes) + max(latitudes)) / 2
+        longitude_span = max(max(longitudes) - min(longitudes), 0.02)
+        latitude_span = max(max(latitudes) - min(latitudes), 0.02)
+    else:
+        center_longitude, center_latitude = 6.65, 46.56
+        longitude_span, latitude_span = 0.2, 0.12
+
+    longitude_scale = max(math.cos(math.radians(center_latitude)), 0.1)
+    map_aspect_ratio = width / height
+    physical_longitude_span = longitude_span * longitude_scale
+    if physical_longitude_span / latitude_span < map_aspect_ratio:
+        physical_longitude_span = latitude_span * map_aspect_ratio
+    else:
+        latitude_span = physical_longitude_span / map_aspect_ratio
+    longitude_span = physical_longitude_span / longitude_scale * 1.12
+    latitude_span *= 1.12
+    west = center_longitude - longitude_span / 2
+    east = center_longitude + longitude_span / 2
+    south = center_latitude - latitude_span / 2
+    north = center_latitude + latitude_span / 2
+    plot_left, plot_top = 54, 24
+    plot_width, plot_height = 726, 420
     prices = [
         point["price"]
-        for point in map_data
+        for point in valid_points
         if point.get("price") is not None and math.isfinite(point["price"])
     ]
     minimum, maximum = min(prices, default=0), max(prices, default=0)
     pieces = [
-        f'<svg class="lausanne-map" viewBox="0 0 {width} {height}" role="img" aria-label="Schematic map of Lausanne and Lake Geneva">',
-        "<title>Schematic map of Lausanne and Lake Geneva</title>",
+        f'<svg class="region-map" viewBox="0 0 {width} {height}" role="img" aria-label="Map of Vaud and nearby postal-code areas">',
+        "<title>Vaud and nearby postal-code areas</title>",
         '<rect width="800" height="500" fill="#eef2e8"/>',
-        '<path class="map-road" d="M-20 305 C155 260 263 290 405 225 S650 184 830 130"/>',
-        '<path class="map-road" d="M90 -20 C180 90 240 180 360 260 S600 355 790 390"/>',
-        '<path class="map-road" d="M-20 150 C135 200 260 110 420 150 S660 250 830 210"/>',
-        '<path class="map-road map-road-major" d="M20 380 C200 330 310 360 440 310 S660 285 790 240"/>',
-        '<path class="map-lake" d="M0 400 C120 385 206 410 315 390 C435 368 500 401 590 378 C680 355 743 365 800 345 L800 500 L0 500 Z"/>',
-        '<text class="map-label map-city" x="380" y="280">Lausanne</text>',
-        '<text class="map-label" x="157" y="204">Renens</text>',
-        '<text class="map-label" x="530" y="174">Epalinges</text>',
-        '<text class="map-label" x="574" y="372">Pully</text>',
-        '<text class="map-water-label" x="400" y="465">Lake Geneva</text>',
-        '<text class="map-disclaimer" x="20" y="28">SCHEMATIC · NOT TO SCALE</text>',
     ]
-    for point in map_data:
+    for tick in range(5):
+        x = plot_left + tick / 4 * plot_width
+        y = plot_top + tick / 4 * plot_height
+        longitude = west + tick / 4 * (east - west)
+        latitude = north - tick / 4 * (north - south)
+        pieces.extend(
+            (
+                f'<line class="map-gridline" x1="{x:.2f}" y1="{plot_top}" x2="{x:.2f}" y2="{plot_top + plot_height}"/>',
+                f'<line class="map-gridline" x1="{plot_left}" y1="{y:.2f}" x2="{plot_left + plot_width}" y2="{y:.2f}"/>',
+                f'<text class="map-coordinate" x="{x:.2f}" y="{height - 12}" text-anchor="middle">{longitude:.2f}°E</text>',
+                f'<text class="map-coordinate" x="{plot_left - 8}" y="{y + 4:.2f}" text-anchor="end">{latitude:.2f}°N</text>',
+            )
+        )
+    for point in valid_points:
         latitude, longitude = point["lat"], point["lng"]
-        if not (math.isfinite(latitude) and math.isfinite(longitude)):
-            continue
-        x = (longitude - west) / (east - west) * width
-        y = height - (latitude - south) / (north - south) * height
+        x = plot_left + (longitude - west) / (east - west) * plot_width
+        y = plot_top + (north - latitude) / (north - south) * plot_height
         if not (0 <= x <= width and 0 <= y <= height):
             continue
         price = point.get("price")
@@ -420,17 +494,20 @@ def _svg_map(map_data: list[dict[str, Any]]) -> str:
         else:
             ratio = 0.5 if minimum == maximum else (price - minimum) / (maximum - minimum)
             color = f"hsl({220 - 220 * ratio:.1f}, 78%, 48%)"
-        tooltip = escape(_tooltip_text(point))
+        url = point.get("url")
+        tooltip_attributes = _tooltip_attributes(point, color)
+        focus_attribute = "" if url else ' tabindex="0"'
+        marker_tooltip_attributes = "" if url else f" {tooltip_attributes}"
         marker = (
             f'<circle class="map-marker" cx="{x:.2f}" cy="{y:.2f}" r="8" fill="{color}" '
             f'data-lat="{latitude:.6f}" data-lng="{longitude:.6f}" '
-            f'aria-label="{escape(str(point.get("title") or "Listing"), quote=True)}">'
-            f"<title>{tooltip}</title></circle>"
+            f'aria-label="{escape(str(point.get("title") or "Listing"), quote=True)}"'
+            f'{focus_attribute}{marker_tooltip_attributes}></circle>'
         )
-        url = point.get("url")
         if url:
             pieces.append(
-                f'<a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">{marker}</a>'
+                f'<a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer" '
+                f'{tooltip_attributes}>{marker}</a>'
             )
         else:
             pieces.append(marker)
@@ -475,6 +552,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
               <td>{title}</td>
               <td>{source}</td>
               <td>{address}</td>
+              <td>{npa}</td>
               <td>{price}</td>
               <td>{rooms}</td>
               <td>{surface}</td>
@@ -485,6 +563,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
                 title=title_cell,
                 source=escape(source),
                 address=escape(address),
+                npa=escape(str(record.get("npa") or "-")),
                 price=escape(f"{price:,.0f}" if price is not None else "-"),
                 rooms=escape(str(_rooms_for(record)) if _rooms_for(record) is not None else "-"),
                 surface=escape(str(_surface_for(record)) if _surface_for(record) is not None else "-"),
@@ -505,7 +584,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
             "tooltip": tooltip,
         }
         chart_data.append(point)
-        map_location = _lausanne_map_location(record, index)
+        map_location = _map_location(record, index)
         if map_location is not None:
             latitude, longitude, _ = map_location
             map_data.append(
@@ -591,16 +670,17 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
     .chart-tick {{ fill: #64748b; font-size: 12px; }}
     .chart-axis-title {{ fill: #334155; font-size: 13px; }}
     .scatter-point {{ stroke: #fff; stroke-width: 2; opacity: .85; }}
+    .scatter-point, .map-marker {{ cursor: help; }}
     a .scatter-point, a .map-marker {{ cursor: pointer; }}
+    .dashboard-tooltip {{ position: fixed; z-index: 20; display: none; max-width: min(320px, calc(100vw - 24px)); min-width: 210px; padding: 8px 11px; border: 1px solid #dfe6f1; border-top: 3px solid var(--tooltip-accent, #2563eb); border-radius: 9px; background: #fff; color: #1f2937; box-shadow: 0 6px 18px rgba(15, 23, 42, .16); font-size: .84rem; line-height: 1.25; pointer-events: none; }}
+    .tooltip-row {{ display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: baseline; }}
+    .tooltip-row + .tooltip-row {{ margin-top: 2px; }}
+    .tooltip-label {{ color: var(--tooltip-accent, #2563eb); font-weight: 700; }}
+    .tooltip-value {{ overflow-wrap: anywhere; }}
     #listing-map {{ border-radius: 8px; overflow: hidden; }}
-    .lausanne-map {{ display: block; width: 100%; height: auto; }}
-    .map-road {{ fill: none; stroke: #fff; stroke-width: 9; opacity: .85; }}
-    .map-road-major {{ stroke: #f8b86b; stroke-width: 5; }}
-    .map-lake {{ fill: #b7dce8; }}
-    .map-label {{ fill: #64748b; font-size: 14px; text-anchor: middle; }}
-    .map-city {{ fill: #334155; font-size: 20px; font-weight: 700; }}
-    .map-water-label {{ fill: #4b8091; font-size: 16px; font-style: italic; text-anchor: middle; }}
-    .map-disclaimer {{ fill: #64748b; font-size: 11px; font-weight: 700; letter-spacing: .08em; }}
+    .region-map {{ display: block; width: 100%; height: auto; }}
+    .map-gridline {{ stroke: #d7dfd0; stroke-width: 1; }}
+    .map-coordinate {{ fill: #64748b; font-size: 11px; }}
     .map-marker {{ stroke: #fff; stroke-width: 2; cursor: pointer; }}
     .map-note {{ color: var(--muted); margin: 0 0 12px; line-height: 1.5; }}
     .map-legend {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 14px; color: var(--muted); font-size: 0.85rem; }}
@@ -641,8 +721,8 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
       <div class="panel"><h2>Price vs. rooms</h2><div id="price-rooms-chart" class="chart">{price_rooms_chart}</div></div>
       <div class="panel"><h2>Price per m² vs. surface</h2><div id="sqm-surface-chart" class="chart">{sqm_surface_chart}</div></div>
       <div class="panel">
-      <h2>Lausanne listing map</h2>
-      <p class="map-note">Schematic view, not to scale. Approximate locations use Lausanne postcode-area centers, not exact addresses; markers are spread slightly to avoid overlap. {len(map_data)} shown; {unlocated_count} listings have no mappable Lausanne location.</p>
+      <h2>Vaud and nearby listings</h2>
+      <p class="map-note">Approximate locations use offline postal-code area centroids calculated from swisstopo's Official index of cities and towns (ch.swisstopo-vd.ortschaftenverzeichnis_plz); markers are spread slightly to avoid overlap. Listings without a supported NPA or exact coordinates are not shown. {len(map_data)} shown; {unlocated_count} listings have no mappable location.</p>
       {map_legend}
       <div id="listing-map">{_svg_map(map_data)}</div>
       </div>
@@ -671,13 +751,75 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
       <div class="panel">
         <h2>All listings</h2>
         <div class="table-wrap"><table class="listing-table">
-          <thead><tr><th>Title / link</th><th>Source</th><th>Address</th><th>Price</th><th>Rooms</th><th>Surface (m²)</th><th>Active</th><th>Details</th></tr></thead>
-          <tbody>{''.join(rows) if rows else '<tr><td colspan="8">No listing data available.</td></tr>'}</tbody>
+          <thead><tr><th>Title / link</th><th>Source</th><th>Address</th><th>NPA</th><th>Price</th><th>Rooms</th><th>Surface (m²)</th><th>Active</th><th>Details</th></tr></thead>
+          <tbody>{''.join(rows) if rows else '<tr><td colspan="9">No listing data available.</td></tr>'}</tbody>
         </table></div>
       </div>
     </section>
   </div>
+  <div class="dashboard-tooltip" id="dashboard-tooltip" role="tooltip" aria-hidden="true"></div>
   <script>
+    const dashboardTooltip = document.getElementById('dashboard-tooltip');
+    let activeTooltipTarget = null;
+    const tooltipTarget = target => target instanceof Element ? target.closest('[data-tooltip]') : null;
+    const positionTooltip = (x, y) => {{
+      const gap = 14;
+      const margin = 12;
+      const bounds = dashboardTooltip.getBoundingClientRect();
+      dashboardTooltip.style.left = `${{Math.max(margin, Math.min(x + gap, window.innerWidth - bounds.width - margin))}}px`;
+      dashboardTooltip.style.top = `${{Math.max(margin, Math.min(y + gap, window.innerHeight - bounds.height - margin))}}px`;
+    }};
+    const showTooltip = (target, x, y) => {{
+      if (activeTooltipTarget && activeTooltipTarget !== target) {{
+        activeTooltipTarget.removeAttribute('aria-describedby');
+      }}
+      activeTooltipTarget = target;
+      dashboardTooltip.replaceChildren();
+      dashboardTooltip.style.setProperty('--tooltip-accent', target.dataset.tooltipColor);
+      target.dataset.tooltip.split('\\n').forEach(line => {{
+        const separator = line.indexOf(':');
+        const row = document.createElement('div');
+        row.className = 'tooltip-row';
+        const label = document.createElement('span');
+        label.className = 'tooltip-label';
+        label.textContent = separator < 0 ? '' : `${{line.slice(0, separator)}}:`;
+        const value = document.createElement('span');
+        value.className = 'tooltip-value';
+        value.textContent = separator < 0 ? line : line.slice(separator + 1).trim();
+        row.append(label, value);
+        dashboardTooltip.append(row);
+      }});
+      dashboardTooltip.style.display = 'block';
+      dashboardTooltip.setAttribute('aria-hidden', 'false');
+      target.setAttribute('aria-describedby', 'dashboard-tooltip');
+      positionTooltip(x, y);
+    }};
+    const hideTooltip = () => {{
+      if (activeTooltipTarget) activeTooltipTarget.removeAttribute('aria-describedby');
+      activeTooltipTarget = null;
+      dashboardTooltip.style.display = 'none';
+      dashboardTooltip.setAttribute('aria-hidden', 'true');
+    }};
+    document.addEventListener('pointerover', event => {{
+      const target = tooltipTarget(event.target);
+      if (target) showTooltip(target, event.clientX, event.clientY);
+    }});
+    document.addEventListener('pointermove', event => {{
+      if (activeTooltipTarget && event.pointerType !== 'touch') positionTooltip(event.clientX, event.clientY);
+    }});
+    document.addEventListener('pointerout', event => {{
+      if (activeTooltipTarget && !activeTooltipTarget.contains(event.relatedTarget)) hideTooltip();
+    }});
+    document.addEventListener('focusin', event => {{
+      const target = tooltipTarget(event.target);
+      if (target) {{
+        const bounds = target.getBoundingClientRect();
+        showTooltip(target, bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+      }}
+    }});
+    document.addEventListener('focusout', event => {{
+      if (activeTooltipTarget && !activeTooltipTarget.contains(event.relatedTarget)) hideTooltip();
+    }});
     document.querySelectorAll('.tab-button').forEach(button => {{
       button.addEventListener('click', () => {{
         document.querySelectorAll('.tab-button').forEach(tab => tab.setAttribute('aria-selected', 'false'));

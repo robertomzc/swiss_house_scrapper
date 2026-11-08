@@ -114,6 +114,7 @@ def _process_message(
             source_site=source_site,
             title=address or entry.get('title') or f'{source_site} listing',
             address=address,
+            npa=entry.get('npa'),
             rooms=rooms,
             surface_m2=surface,
         )

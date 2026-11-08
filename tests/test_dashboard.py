@@ -42,10 +42,16 @@ def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listin
     assert "price-rooms-chart" in html
     assert "sqm-surface-chart" in html
     assert 'class="scatter-chart"' in html
-    assert 'class="lausanne-map"' in html
+    assert 'class="region-map"' in html
     assert "map-legend" in html
-    assert "1 shown; 1 listings have no mappable Lausanne location." in html
-    assert "Schematic view, not to scale." in html
+    assert 'id="dashboard-tooltip"' in html
+    assert 'data-tooltip-color="#2563eb"' in html
+    assert "tooltip-label" in html
+    assert "grid-template-columns: 90px minmax(0, 1fr)" in html
+    assert "line-height: 1.25" in html
+    assert "dashboardTooltip" in html
+    assert "1 shown; 1 listings have no mappable location." in html
+    assert "Approximate locations use offline postal-code area centroids" in html
     assert "plotly_click" not in html
     assert "https://example.com/one" in html
     assert 'href="https://example.com/one"' in html
@@ -73,6 +79,9 @@ def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listin
     assert "<b>Address:</b>" not in html
     assert "Current price:" in html
     assert "800,000 CHF" in html
+    assert "<strong>Postal code:</strong> 1000" in html
+    assert "<th>NPA</th>" in html
+    assert "<td>1000</td>" in html
     marker = re.search(r'class="map-marker"[^>]*data-lat="([^"]+)"', html)
     assert marker
     assert float(marker.group(1)) > 46.53
@@ -97,6 +106,7 @@ def test_dashboard_escapes_listing_content_in_html_and_inline_data(tmp_path):
 
     assert "</script><img src=x" not in html
     assert "&lt;/script&gt;&lt;img" in html
+    assert 'data-tooltip="Address: Lausanne &lt;/script&gt;&lt;img' in html
     assert "Latitude:" in html
     assert "Longitude:" in html
 
@@ -116,10 +126,33 @@ def test_map_supports_other_lausanne_postcode_areas(tmp_path):
     )
     html = output.read_text(encoding="utf-8")
 
-    assert "1 shown; 0 listings have no mappable Lausanne location." in html
+    assert "1 shown; 0 listings have no mappable location." in html
     marker = re.search(r'class="map-marker"[^>]*data-lat="([^"]+)"', html)
     assert marker
     assert float(marker.group(1)) > 46.51
+
+
+def test_map_includes_vaud_postcodes_outside_lausanne(tmp_path):
+    output = tmp_path / "dashboard.html"
+
+    generate_dashboard(
+        [
+            {
+                "url": "https://example.com/vufflens",
+                "address": "Grand-Rue, 1302 Vufflens-la-Ville",
+                "npa": 1302,
+                "observations": [{"price": 850000}],
+            }
+        ],
+        str(output),
+    )
+    html = output.read_text(encoding="utf-8")
+
+    assert "1 shown; 0 listings have no mappable location." in html
+    marker = re.search(r'class="map-marker"[^>]*data-lat="([^"]+)" data-lng="([^"]+)"', html)
+    assert marker
+    assert float(marker.group(1)) > 46.56
+    assert float(marker.group(2)) < 6.55
 
 
 def test_summary_values_remain_available():

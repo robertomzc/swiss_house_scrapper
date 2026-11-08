@@ -14,6 +14,16 @@ def _normalize_text(value: Optional[str]) -> str:
     return re.sub(r"\s+", " ", cleaned).strip()
 
 
+def extract_npa(value: Optional[str]) -> Optional[int]:
+    if not value:
+        return None
+    match = re.search(
+        r"(?<!\d)(\d{4})(?!\d)\s+[A-Za-zÀ-ÖØ-öø-ÿ]",
+        value,
+    )
+    return int(match.group(1)) if match else None
+
+
 def _dt_from_iso(s: str) -> datetime:
     value = datetime.fromisoformat(s)
     if value.tzinfo is None:
@@ -46,7 +56,7 @@ class Observation:
 
 @dataclass
 class Listing:
-    url: str
+    url: Optional[str]
     source_site: str
     external_id: Optional[str] = None
     title: Optional[str] = None
@@ -68,6 +78,8 @@ class Listing:
     observations: list[Observation] = field(default_factory=list)
 
     def __post_init__(self):
+        if self.npa is None:
+            self.npa = extract_npa(self.address)
         if not self.property_key:
             self.property_key = build_property_key(self)
 
