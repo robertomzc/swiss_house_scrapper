@@ -115,3 +115,10 @@ def test_unknown_gmail_label_raises_instead_of_returning_no_messages(monkeypatch
     monkeypatch.setattr(imap_client.imaplib, 'IMAP4_SSL', FakeMailbox)
     with pytest.raises(RuntimeError, match='My label'):
         imap_client.fetch_messages('host', 'user', 'password', 'My label', False)
+
+
+def test_corrupt_processed_index_prints_a_warning(tmp_path, capsys):
+    path = tmp_path / 'processed.json'
+    path.write_text('{broken')
+    assert load_processed_messages(str(path)) == {}
+    assert 'WARNING' in capsys.readouterr().out

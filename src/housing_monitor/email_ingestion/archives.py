@@ -38,8 +38,10 @@ def load_processed_messages(path: str = DEFAULT_PROCESSED_PATH) -> dict[str, dic
             data = json.load(handle)
         if isinstance(data, dict):
             return data
-    except (OSError, ValueError):
-        return {}
+        error = 'not a JSON object'
+    except (OSError, ValueError) as exc:
+        error = exc
+    print(f'WARNING: could not read {path} ({error}); all fetched emails will be processed again.')
     return {}
 
 
