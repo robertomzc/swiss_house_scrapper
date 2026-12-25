@@ -31,14 +31,16 @@ def key(**changes):
     return Listing(**{**values, **changes}).property_key
 
 
-def test_with_surface_the_title_and_link_do_not_matter():
-    assert key() == key(title='Lot B0', url='https://www.immoscout24.ch/buy/1')
+def test_without_id_the_surface_identifies_the_listing_and_not_the_title():
+    assert key() == key(title='Lot B0', url='https://links.comparis.ch/s/c/x')
     assert key() != key(surface_m2=101.0)
     assert key() != key(rooms=3.5)
     assert key() != key(address='1012 Lausanne')
 
 
-def test_without_surface_the_site_listing_id_identifies_the_listing():
+def test_the_site_listing_id_identifies_the_listing_with_or_without_surface():
+    assert key(url='https://www.immoscout24.ch/buy/1') != key(url='https://www.immoscout24.ch/buy/2')
+    assert key(url='https://www.immoscout24.ch/buy/1') == key(url='https://www.immoscout24.ch/buy/1', surface_m2=None)
     first = key(surface_m2=None, url='https://www.properstar.ch/listing/1?a=1')
     assert first == key(surface_m2=None, url='https://www.properstar.ch/listing/1?a=2', title='Other')
     assert first != key(surface_m2=None, url='https://www.properstar.ch/listing/2?a=1')
@@ -47,6 +49,18 @@ def test_without_surface_the_site_listing_id_identifies_the_listing():
 def test_without_surface_or_id_the_title_separates_listings():
     assert key(surface_m2=None) != key(surface_m2=None, title='Lot B0')
     assert key(surface_m2=None) == key(surface_m2=None, url='https://links.comparis.ch/s/c/x')
+
+
+def test_alerts_with_and_without_a_link_are_the_same_listing():
+    listings = {}
+    for day, url in enumerate([None, 'https://www.immoscout24.ch/buy/1', None, 'https://www.immoscout24.ch/buy/1']):
+        listing = Listing(url=url, source_site='immoscout24', address='1010 Lausanne', rooms=4.5, surface_m2=100.0)
+        upsert(listings, listing, Observation(NOW + timedelta(days=day), 900000, source='immoscout24'))
+    assert [listing.url for listing in listings.values()] == ['https://www.immoscout24.ch/buy/1']
+
+    other = Listing(url='https://www.immoscout24.ch/buy/2', source_site='immoscout24', address='1010 Lausanne', rooms=4.5, surface_m2=100.0)
+    upsert(listings, other, Observation(NOW, 950000, source='immoscout24'))
+    assert len(listings) == 2
 
 
 def test_sites_are_kept_separate():
@@ -66,6 +80,15 @@ def test_alert_without_price_does_not_hide_the_price_or_a_later_change():
     stored = record(listings, 2, 800000)
     assert [obs.kind for obs in stored.observations] == ['new', 'active', 'price_change']
     assert stored.current_price == 800000
+
+
+def test_older_email_processed_late_does_not_replace_the_latest_price():
+    listings = {}
+    record(listings, 3, 850000)
+    stored = record(listings, 0, 900000)
+    assert stored.current_price == 850000
+    assert stored.price_change_pct < 0
+    assert [(obs.price, obs.kind) for obs in stored.observations] == [(900000, 'new'), (850000, 'price_change')]
 
 
 def test_first_and_last_seen_come_from_the_emails():

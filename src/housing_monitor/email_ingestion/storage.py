@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import json
 import os
+from dataclasses import replace
 from tempfile import NamedTemporaryFile
 from typing import Dict
 from urllib.parse import urlsplit
 
-from .model import Listing, Observation, build_property_key
+from .model import Listing, Observation, build_property_key, is_same_listing
 
 
 def load_listings(path: str) -> Dict[str, Listing]:
@@ -38,57 +39,35 @@ def _matches_observation(obs: Observation, observation: Observation) -> bool:
     )
 
 
-def _dedupe_observation(existing: Listing, observation: Observation) -> bool:
-    for obs in existing.observations:
-        if _matches_observation(obs, observation):
-            return True
-    return False
-
-
-def _classify_observation(existing: Listing | None, observation: Observation) -> Observation:
-    if existing is None:
-        return Observation(
-            observed_at=observation.observed_at,
-            price=observation.price,
-            kind="new",
-            source=observation.source,
-        )
-
-    if _dedupe_observation(existing, observation):
-        return Observation(
-            observed_at=observation.observed_at,
-            price=observation.price,
-            kind="duplicate",
-            source=observation.source,
-        )
-
-    current_price = existing.current_price
-    if observation.price is not None and current_price is not None and observation.price != current_price:
-        return Observation(
-            observed_at=observation.observed_at,
-            price=observation.price,
-            kind="price_change",
-            source=observation.source,
-        )
-
-    return Observation(
-        observed_at=observation.observed_at,
-        price=observation.price,
-        kind="active",
-        source=observation.source,
-    )
+def _sort_and_label(observations: list[Observation]) -> None:
+    """Order the history by email date, since an email can be processed late, and set each kind."""
+    observations.sort(key=lambda obs: obs.observed_at)
+    last_price = None
+    for index, obs in enumerate(observations):
+        if any(_matches_observation(earlier, obs) for earlier in observations[:index]):
+            obs.kind = "duplicate"
+        elif index == 0:
+            obs.kind = "new"
+        elif None not in (obs.price, last_price) and obs.price != last_price:
+            obs.kind = "price_change"
+        else:
+            obs.kind = "active"
+        if obs.price is not None:
+            last_price = obs.price
 
 
 def upsert(listings: Dict[str, Listing], new_listing: Listing, observation: Observation) -> None:
     key = new_listing.property_key or build_property_key(new_listing)
     new_listing.property_key = key
-    existing = listings.get(key)
+    existing = listings.get(key) or next(
+        (listing for listing in listings.values() if is_same_listing(listing, new_listing)), None
+    )
     seen_at = observation.observed_at
 
     if existing is None:
         new_listing.first_seen = seen_at
         new_listing.last_seen = seen_at
-        new_listing.observations.append(_classify_observation(None, observation))
+        new_listing.observations.append(replace(observation, kind="new"))
         listings[key] = new_listing
         return
 
@@ -116,14 +95,7 @@ def upsert(listings: Dict[str, Listing], new_listing: Listing, observation: Obse
     if new_listing.npa is not None and existing.npa is None:
         existing.npa = new_listing.npa
 
-    classified = _classify_observation(existing, observation)
-    if classified.kind == "duplicate":
-        if not any(
-            obs.kind == "duplicate"
-            and _matches_observation(obs, classified)
-            for obs in existing.observations
-        ):
-            existing.observations.append(classified)
-        return
-
-    existing.observations.append(classified)
+    # Record a repeated alert at most once.
+    if sum(_matches_observation(obs, observation) for obs in existing.observations) < 2:
+        existing.observations.append(replace(observation))
+    _sort_and_label(existing.observations)

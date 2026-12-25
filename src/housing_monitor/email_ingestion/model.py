@@ -62,22 +62,29 @@ def _dt_from_iso(s: str) -> datetime:
     return value.astimezone(timezone.utc)
 
 
-def build_property_key(listing: "Listing") -> str:
-    """Identify a listing within its site.
-
-    Many alerts only give a town and no surface, so address and rooms alone would
-    merge different flats: then use the site's own ID, or else the title.
-    """
-    site = _normalize_text(listing.source_site)
-    listing_id = listing_id_from_url(listing.url)
-    if listing.surface_m2 is None and listing_id:
-        return f"{site}|id|{listing_id}"
+def _details_key(listing: "Listing") -> str:
+    """Address, rooms and surface, or the title without a surface: many alerts only give a town."""
     return "|".join([
-        site,
+        _normalize_text(listing.source_site),
         _normalize_text(listing.address),
         str(listing.rooms) if listing.rooms is not None else "",
         str(float(listing.surface_m2)) if listing.surface_m2 is not None else _normalize_text(listing.title),
     ])
+
+
+def build_property_key(listing: "Listing") -> str:
+    """Identify a listing within its site: by the site's own ID when known, else by its details."""
+    listing_id = listing_id_from_url(listing.url)
+    if listing_id:
+        return f"{_normalize_text(listing.source_site)}|id|{listing_id}"
+    return _details_key(listing)
+
+
+def is_same_listing(first: "Listing", second: "Listing") -> bool:
+    """Compare IDs when both are known; some alerts have no link, so compare details otherwise."""
+    if listing_id_from_url(first.url) and listing_id_from_url(second.url):
+        return build_property_key(first) == build_property_key(second)
+    return _details_key(first) == _details_key(second)
 
 
 ObservationKind = Literal["new", "active", "price_change", "delisted", "duplicate"]
