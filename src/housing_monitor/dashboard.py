@@ -5,11 +5,14 @@ import math
 import re
 from collections import Counter
 from datetime import datetime, timezone
-from html import escape, unescape
+from html import escape
 from pathlib import Path
 from statistics import mean, median
 from typing import Any, Iterable
 from urllib.parse import urlsplit
+
+import plotly.graph_objects as go
+from plotly.offline import get_plotlyjs
 
 from housing_monitor.email_ingestion.model import _dt_from_iso, extract_npa
 
@@ -64,6 +67,13 @@ _POSTCODE_CENTERS = {
     "1615": (46.528903, 6.848123),
     "1673": (46.607146, 6.816060),
 }
+
+_OPEN_LISTING_ON_CLICK = """
+document.getElementById('{plot_id}').on('plotly_click', event => {
+  const url = event.points[0].customdata;
+  if (url) window.open(url, '_blank', 'noopener');
+});
+"""
 
 _LISTING_FIELDS = (
     ("Title", "title"),
@@ -314,211 +324,67 @@ def summarize_listings(listings: Any, alert_count: int | None = None) -> dict[st
     return summary
 
 
-def _bar_chart(items: dict[str, int], max_value: int) -> str:
-    if not items:
-        return "<div class='empty'>No data</div>"
-    width = max(max_value, 1)
-    html = []
-    for label, value in items.items():
-        pct = (value / width) * 100 if width else 0
-        html.append(
-            f"<div class='bar-row'><span>{escape(label)}</span><div class='bar-track'><div class='bar-fill' style='width:{pct}%;'></div></div><strong>{value}</strong></div>"
-        )
-    return "".join(html)
-
-
-def _format_axis_value(value: float) -> str:
-    if abs(value) >= 1_000_000:
-        return f"{value / 1_000_000:g}M"
-    if abs(value) >= 10_000:
-        return f"{value / 1_000:g}k"
-    return f"{value:g}"
-
-
-def _tooltip_text(point: dict[str, Any]) -> str:
-    formatted = re.sub(r"<br>", "\n", str(point.get("tooltip") or ""))
-    return unescape(re.sub(r"</?b>", "", formatted))
-
-
-def _tooltip_attributes(point: dict[str, Any], color: str) -> str:
-    tooltip = escape(_tooltip_text(point), quote=True).replace("\n", "&#10;")
-    return (
-        f'data-tooltip="{tooltip}" '
-        f'data-tooltip-color="{escape(color, quote=True)}"'
+def _chart_html(figure: go.Figure, chart_id: str, height: int = 360) -> str:
+    figure.update_layout(
+        template="plotly_white", height=height, margin={"l": 60, "r": 20, "t": 20, "b": 50}, showlegend=False
+    )
+    return figure.to_html(
+        full_html=False,
+        include_plotlyjs=False,
+        div_id=chart_id,
+        config={"displaylogo": False, "responsive": True},
+        post_script=_OPEN_LISTING_ON_CLICK,
     )
 
 
-def _svg_scatter_chart(
-    points: list[dict[str, Any]],
-    x_key: str,
-    y_key: str,
-    x_title: str,
-    y_title: str,
-    chart_title: str,
-    color: str,
+def _bar_chart(items: dict[str, int], chart_id: str) -> str:
+    figure = go.Figure(go.Bar(x=list(items), y=list(items.values()), text=list(items.values()), hoverinfo="skip"))
+    figure.update_xaxes(type="category")
+    return _chart_html(figure, chart_id, height=260)
+
+
+def _listing_markers(points: list[dict[str, Any]], x_key: str, y_key: str, marker: dict[str, Any]) -> go.Scatter:
+    return go.Scatter(
+        x=[point[x_key] for point in points],
+        y=[point[y_key] for point in points],
+        customdata=[point["url"] for point in points],
+        text=[point["tooltip"] for point in points],
+        hovertemplate="%{text}<extra></extra>",
+        mode="markers",
+        marker={"size": 10, "opacity": 0.8, "line": {"color": "white", "width": 1}, **marker},
+    )
+
+
+def _scatter_chart(
+    points: list[dict[str, Any]], x_key: str, y_key: str, x_title: str, y_title: str, chart_id: str, color: str
 ) -> str:
-    chart_points = []
-    for point in points:
-        x_value, y_value = point.get(x_key), point.get(y_key)
-        if (
-            isinstance(x_value, (int, float))
-            and isinstance(y_value, (int, float))
-            and math.isfinite(x_value)
-            and math.isfinite(y_value)
-        ):
-            chart_points.append((point, float(x_value), float(y_value)))
-    if not chart_points:
+    points = [point for point in points if point[x_key] is not None and point[y_key] is not None]
+    if not points:
         return "<div class='empty'>Not enough listing data for this chart.</div>"
-
-    width, height = 640, 360
-    left, top, plot_width, plot_height = 72, 24, 540, 270
-    x_values = [x for _, x, _ in chart_points]
-    y_values = [y for _, _, y in chart_points]
-    x_min, x_max = min(x_values), max(x_values)
-    y_min, y_max = min(y_values), max(y_values)
-    if x_min == x_max:
-        padding = abs(x_min) * 0.05 or 1
-        x_min, x_max = x_min - padding, x_max + padding
-    if y_min == y_max:
-        padding = abs(y_min) * 0.05 or 1
-        y_min, y_max = y_min - padding, y_max + padding
-
-    pieces = [
-        f'<svg class="scatter-chart" viewBox="0 0 {width} {height}" role="img" '
-        f'aria-label="{escape(chart_title, quote=True)}">',
-        f'<title>{escape(chart_title)}</title>',
-    ]
-    for tick in range(5):
-        x_ratio = tick / 4
-        y_ratio = tick / 4
-        x = left + x_ratio * plot_width
-        y = top + plot_height - y_ratio * plot_height
-        x_label = x_min + x_ratio * (x_max - x_min)
-        y_label = y_min + y_ratio * (y_max - y_min)
-        pieces.extend(
-            (
-                f'<line class="chart-gridline" x1="{x:.2f}" y1="{top}" x2="{x:.2f}" y2="{top + plot_height}"/>',
-                f'<line class="chart-gridline" x1="{left}" y1="{y:.2f}" x2="{left + plot_width}" y2="{y:.2f}"/>',
-                f'<text class="chart-tick" x="{x:.2f}" y="{top + plot_height + 22}" text-anchor="middle">{escape(_format_axis_value(x_label))}</text>',
-                f'<text class="chart-tick" x="{left - 10}" y="{y + 4:.2f}" text-anchor="end">{escape(_format_axis_value(y_label))}</text>',
-            )
-        )
-
-    pieces.append(
-        f'<text class="chart-axis-title" x="{left + plot_width / 2}" y="{height - 8}" text-anchor="middle">{escape(x_title)}</text>'
-        f'<text class="chart-axis-title" transform="translate(18 {top + plot_height / 2}) rotate(-90)" text-anchor="middle">{escape(y_title)}</text>'
-    )
-    for point, x_value, y_value in chart_points:
-        x = left + (x_value - x_min) / (x_max - x_min) * plot_width
-        y = top + plot_height - (y_value - y_min) / (y_max - y_min) * plot_height
-        url = point.get("url")
-        tooltip_attributes = _tooltip_attributes(point, color)
-        focus_attribute = "" if url else ' tabindex="0"'
-        circle_tooltip_attributes = "" if url else f" {tooltip_attributes}"
-        circle = (
-            f'<circle class="scatter-point" cx="{x:.2f}" cy="{y:.2f}" r="6" '
-            f'fill="{color}" aria-label="{escape(str(point.get("title") or "Listing"), quote=True)}"'
-            f'{focus_attribute}{circle_tooltip_attributes}></circle>'
-        )
-        if url:
-            pieces.append(
-                f'<a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer" '
-                f'{tooltip_attributes}>{circle}</a>'
-            )
-        else:
-            pieces.append(circle)
-    pieces.append("</svg>")
-    return "".join(pieces)
+    figure = go.Figure(_listing_markers(points, x_key, y_key, {"color": color}))
+    figure.update_xaxes(title=x_title)
+    figure.update_yaxes(title=y_title)
+    return _chart_html(figure, chart_id)
 
 
-def _svg_map(map_data: list[dict[str, Any]]) -> str:
-    width, height = 800, 500
-    valid_points = [
-        point
-        for point in map_data
-        if math.isfinite(point["lat"]) and math.isfinite(point["lng"])
-    ]
-    if valid_points:
-        longitudes = [point["lng"] for point in valid_points]
-        latitudes = [point["lat"] for point in valid_points]
-        center_longitude = (min(longitudes) + max(longitudes)) / 2
-        center_latitude = (min(latitudes) + max(latitudes)) / 2
-        longitude_span = max(max(longitudes) - min(longitudes), 0.02)
-        latitude_span = max(max(latitudes) - min(latitudes), 0.02)
-    else:
-        center_longitude, center_latitude = 6.65, 46.56
-        longitude_span, latitude_span = 0.2, 0.12
-
-    longitude_scale = max(math.cos(math.radians(center_latitude)), 0.1)
-    map_aspect_ratio = width / height
-    physical_longitude_span = longitude_span * longitude_scale
-    if physical_longitude_span / latitude_span < map_aspect_ratio:
-        physical_longitude_span = latitude_span * map_aspect_ratio
-    else:
-        latitude_span = physical_longitude_span / map_aspect_ratio
-    longitude_span = physical_longitude_span / longitude_scale * 1.12
-    latitude_span *= 1.12
-    west = center_longitude - longitude_span / 2
-    east = center_longitude + longitude_span / 2
-    south = center_latitude - latitude_span / 2
-    north = center_latitude + latitude_span / 2
-    plot_left, plot_top = 54, 24
-    plot_width, plot_height = 726, 420
-    prices = [
-        point["price"]
-        for point in valid_points
-        if point.get("price") is not None and math.isfinite(point["price"])
-    ]
-    minimum, maximum = min(prices, default=0), max(prices, default=0)
-    pieces = [
-        f'<svg class="region-map" viewBox="0 0 {width} {height}" role="img" aria-label="Map of Vaud and nearby postal-code areas">',
-        "<title>Vaud and nearby postal-code areas</title>",
-        '<rect width="800" height="500" fill="#eef2e8"/>',
-    ]
-    for tick in range(5):
-        x = plot_left + tick / 4 * plot_width
-        y = plot_top + tick / 4 * plot_height
-        longitude = west + tick / 4 * (east - west)
-        latitude = north - tick / 4 * (north - south)
-        pieces.extend(
-            (
-                f'<line class="map-gridline" x1="{x:.2f}" y1="{plot_top}" x2="{x:.2f}" y2="{plot_top + plot_height}"/>',
-                f'<line class="map-gridline" x1="{plot_left}" y1="{y:.2f}" x2="{plot_left + plot_width}" y2="{y:.2f}"/>',
-                f'<text class="map-coordinate" x="{x:.2f}" y="{height - 12}" text-anchor="middle">{longitude:.2f}°E</text>',
-                f'<text class="map-coordinate" x="{plot_left - 8}" y="{y + 4:.2f}" text-anchor="end">{latitude:.2f}°N</text>',
-            )
-        )
-    for point in valid_points:
-        latitude, longitude = point["lat"], point["lng"]
-        x = plot_left + (longitude - west) / (east - west) * plot_width
-        y = plot_top + (north - latitude) / (north - south) * plot_height
-        if not (0 <= x <= width and 0 <= y <= height):
-            continue
-        price = point.get("price")
-        if price is None or not math.isfinite(price):
-            color = "#64748b"
-        else:
-            ratio = 0.5 if minimum == maximum else (price - minimum) / (maximum - minimum)
-            color = f"hsl({220 - 220 * ratio:.1f}, 78%, 48%)"
-        url = point.get("url")
-        tooltip_attributes = _tooltip_attributes(point, color)
-        focus_attribute = "" if url else ' tabindex="0"'
-        marker_tooltip_attributes = "" if url else f" {tooltip_attributes}"
-        marker = (
-            f'<circle class="map-marker" cx="{x:.2f}" cy="{y:.2f}" r="8" fill="{color}" '
-            f'data-lat="{latitude:.6f}" data-lng="{longitude:.6f}" '
-            f'aria-label="{escape(str(point.get("title") or "Listing"), quote=True)}"'
-            f'{focus_attribute}{marker_tooltip_attributes}></circle>'
-        )
-        if url:
-            pieces.append(
-                f'<a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer" '
-                f'{tooltip_attributes}>{marker}</a>'
-            )
-        else:
-            pieces.append(marker)
-    pieces.append("</svg>")
-    return "".join(pieces)
+def _map_chart(points: list[dict[str, Any]]) -> str:
+    if not points:
+        return "<div class='empty'>No listing can be placed on the map.</div>"
+    priced = [point for point in points if point["price"] is not None]
+    unpriced = [point for point in points if point["price"] is None]
+    price_colors = {
+        "color": [point["price"] for point in priced],
+        "colorscale": [[0, "#1b5fda"], [1, "#da1b1b"]],
+        "colorbar": {"title": "CHF"},
+    }
+    figure = go.Figure([
+        _listing_markers(unpriced, "lng", "lat", {"color": "#64748b"}),
+        _listing_markers(priced, "lng", "lat", price_colors),
+    ])
+    figure.update_xaxes(title="Longitude (°E)")
+    # A degree of latitude is longer than a degree of longitude here.
+    figure.update_yaxes(title="Latitude (°N)", scaleanchor="x", scaleratio=1 / math.cos(math.radians(46.5)))
+    return _chart_html(figure, "listing-map", height=420)
 
 
 def generate_dashboard(listings: Any, output_path: str | None = None, alert_count: int | None = None) -> tuple[str, dict[str, Any]]:
@@ -602,41 +468,20 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
                 }
             )
 
-    price_chart = _bar_chart(summary["price_bands"], max(summary["price_bands"].values(), default=0))
-    room_chart = _bar_chart(summary["room_bands"], max(summary["room_bands"].values(), default=0))
-    surface_chart = _bar_chart(summary["surface_bands"], max(summary["surface_bands"].values(), default=0))
+    price_chart = _bar_chart(summary["price_bands"], "price-bands-chart")
+    room_chart = _bar_chart(summary["room_bands"], "room-bands-chart")
+    surface_chart = _bar_chart(summary["surface_bands"], "surface-bands-chart")
 
     unlocated_count = len(records) - len(map_data)
-    map_prices = [
-        point["price"]
-        for point in map_data
-        if point["price"] is not None and math.isfinite(point["price"])
-    ]
-    price_surface_chart = _svg_scatter_chart(
-        chart_data, "surface", "price", "Surface (m²)", "Price (CHF)", "Price vs. surface", "#2563eb"
+    price_surface_chart = _scatter_chart(
+        chart_data, "surface", "price", "Surface (m²)", "Price (CHF)", "price-surface-chart", "#2563eb"
     )
-    price_rooms_chart = _svg_scatter_chart(
-        chart_data, "rooms", "price", "Rooms", "Price (CHF)", "Price vs. rooms", "#0f766e"
+    price_rooms_chart = _scatter_chart(
+        chart_data, "rooms", "price", "Rooms", "Price (CHF)", "price-rooms-chart", "#0f766e"
     )
-    sqm_surface_chart = _svg_scatter_chart(
-        chart_data,
-        "surface",
-        "pricePerM2",
-        "Surface (m²)",
-        "Price per m² (CHF)",
-        "Price per m² vs. surface",
-        "#ea580c",
+    sqm_surface_chart = _scatter_chart(
+        chart_data, "surface", "pricePerM2", "Surface (m²)", "Price per m² (CHF)", "sqm-surface-chart", "#ea580c"
     )
-    if map_prices:
-        map_legend = (
-            '<div class="map-legend" aria-label="Price color scale">'
-            f'<span>{min(map_prices):,.0f} CHF</span>'
-            '<div class="price-gradient"></div>'
-            f'<span>{max(map_prices):,.0f} CHF</span>'
-            '<span class="no-price-key"></span><span>No price</span></div>'
-        )
-    else:
-        map_legend = '<p class="map-note">No listing prices are available for the map.</p>'
 
     html = f"""
 <!doctype html>
@@ -662,43 +507,20 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
     table {{ width: 100%; border-collapse: collapse; margin-top: 12px; }}
     th, td {{ text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }}
     th {{ color: var(--muted); font-weight: 600; }}
-    .bar-row {{ display: grid; grid-template-columns: 120px 1fr 32px; gap: 10px; align-items: center; margin-bottom: 10px; }}
-    .bar-track {{ background: #edf2ff; border-radius: 999px; height: 12px; overflow: hidden; }}
-    .bar-fill {{ background: linear-gradient(90deg, #2563eb, #60a5fa); height: 100%; border-radius: 999px; }}
     .empty {{ color: var(--muted); font-style: italic; }}
     .tabs {{ display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }}
     .tab-button {{ border: 0; border-bottom: 3px solid transparent; background: transparent; padding: 12px 16px; color: var(--muted); font-size: 1rem; cursor: pointer; }}
     .tab-button[aria-selected="true"] {{ color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }}
     .tab-panel[hidden] {{ display: none; }}
     .chart-grid {{ display: grid; grid-template-columns: repeat(2, minmax(280px, 1fr)); gap: 20px; margin-bottom: 20px; }}
-    .chart {{ min-height: 280px; }}
-    .scatter-chart {{ display: block; width: 100%; height: auto; overflow: visible; }}
-    .chart-gridline {{ stroke: #e5eaf2; stroke-width: 1; }}
-    .chart-tick {{ fill: #64748b; font-size: 12px; }}
-    .chart-axis-title {{ fill: #334155; font-size: 13px; }}
-    .scatter-point {{ stroke: #fff; stroke-width: 2; opacity: .85; }}
-    .scatter-point, .map-marker {{ cursor: help; }}
-    a .scatter-point, a .map-marker {{ cursor: pointer; }}
-    .dashboard-tooltip {{ position: fixed; z-index: 20; display: none; max-width: min(320px, calc(100vw - 24px)); min-width: 210px; padding: 8px 11px; border: 1px solid #dfe6f1; border-top: 3px solid var(--tooltip-accent, #2563eb); border-radius: 9px; background: #fff; color: #1f2937; box-shadow: 0 6px 18px rgba(15, 23, 42, .16); font-size: .84rem; line-height: 1.25; pointer-events: none; }}
-    .tooltip-row {{ display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: baseline; }}
-    .tooltip-row + .tooltip-row {{ margin-top: 2px; }}
-    .tooltip-label {{ color: var(--tooltip-accent, #2563eb); font-weight: 700; }}
-    .tooltip-value {{ overflow-wrap: anywhere; }}
-    #listing-map {{ border-radius: 8px; overflow: hidden; }}
-    .region-map {{ display: block; width: 100%; height: auto; }}
-    .map-gridline {{ stroke: #d7dfd0; stroke-width: 1; }}
-    .map-coordinate {{ fill: #64748b; font-size: 11px; }}
-    .map-marker {{ stroke: #fff; stroke-width: 2; cursor: pointer; }}
     .map-note {{ color: var(--muted); margin: 0 0 12px; line-height: 1.5; }}
-    .map-legend {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 14px; color: var(--muted); font-size: 0.85rem; }}
-    .price-gradient {{ width: 140px; height: 12px; border-radius: 999px; background: linear-gradient(90deg, hsl(220, 78%, 48%), hsl(0, 78%, 48%)); }}
-    .no-price-key {{ width: 12px; height: 12px; border-radius: 50%; background: #64748b; }}
     .listing-details {{ padding: 8px 0; min-width: 220px; line-height: 1.6; }}
     .table-wrap {{ overflow-x: auto; }}
     .listing-table {{ min-width: 1100px; }}
     .listing-table details {{ min-width: 100px; }}
     @media (max-width: 900px) {{ .two-up, .chart-grid {{ grid-template-columns: 1fr; }} body {{ padding: 14px; }} }}
   </style>
+  <script>{get_plotlyjs()}</script>
 </head>
 <body>
   <div class="container">
@@ -723,14 +545,13 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
     </div>
 
     <div class="chart-grid">
-      <div class="panel"><h2>Price vs. surface</h2><div id="price-surface-chart" class="chart">{price_surface_chart}</div></div>
-      <div class="panel"><h2>Price vs. rooms</h2><div id="price-rooms-chart" class="chart">{price_rooms_chart}</div></div>
-      <div class="panel"><h2>Price per m² vs. surface</h2><div id="sqm-surface-chart" class="chart">{sqm_surface_chart}</div></div>
+      <div class="panel"><h2>Price vs. surface</h2>{price_surface_chart}</div>
+      <div class="panel"><h2>Price vs. rooms</h2>{price_rooms_chart}</div>
+      <div class="panel"><h2>Price per m² vs. surface</h2>{sqm_surface_chart}</div>
       <div class="panel">
       <h2>Vaud and nearby listings</h2>
       <p class="map-note">Approximate locations use offline postal-code area centroids calculated from swisstopo's Official index of cities and towns (ch.swisstopo-vd.ortschaftenverzeichnis_plz); markers are spread slightly to avoid overlap. Listings without a supported NPA or exact coordinates are not shown. {len(map_data)} shown; {unlocated_count} listings have no mappable location.</p>
-      {map_legend}
-      <div id="listing-map">{_svg_map(map_data)}</div>
+      {_map_chart(map_data)}
       </div>
     </div>
 
@@ -763,69 +584,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
       </div>
     </section>
   </div>
-  <div class="dashboard-tooltip" id="dashboard-tooltip" role="tooltip" aria-hidden="true"></div>
   <script>
-    const dashboardTooltip = document.getElementById('dashboard-tooltip');
-    let activeTooltipTarget = null;
-    const tooltipTarget = target => target instanceof Element ? target.closest('[data-tooltip]') : null;
-    const positionTooltip = (x, y) => {{
-      const gap = 14;
-      const margin = 12;
-      const bounds = dashboardTooltip.getBoundingClientRect();
-      dashboardTooltip.style.left = `${{Math.max(margin, Math.min(x + gap, window.innerWidth - bounds.width - margin))}}px`;
-      dashboardTooltip.style.top = `${{Math.max(margin, Math.min(y + gap, window.innerHeight - bounds.height - margin))}}px`;
-    }};
-    const showTooltip = (target, x, y) => {{
-      if (activeTooltipTarget && activeTooltipTarget !== target) {{
-        activeTooltipTarget.removeAttribute('aria-describedby');
-      }}
-      activeTooltipTarget = target;
-      dashboardTooltip.replaceChildren();
-      dashboardTooltip.style.setProperty('--tooltip-accent', target.dataset.tooltipColor);
-      target.dataset.tooltip.split('\\n').forEach(line => {{
-        const separator = line.indexOf(':');
-        const row = document.createElement('div');
-        row.className = 'tooltip-row';
-        const label = document.createElement('span');
-        label.className = 'tooltip-label';
-        label.textContent = separator < 0 ? '' : `${{line.slice(0, separator)}}:`;
-        const value = document.createElement('span');
-        value.className = 'tooltip-value';
-        value.textContent = separator < 0 ? line : line.slice(separator + 1).trim();
-        row.append(label, value);
-        dashboardTooltip.append(row);
-      }});
-      dashboardTooltip.style.display = 'block';
-      dashboardTooltip.setAttribute('aria-hidden', 'false');
-      target.setAttribute('aria-describedby', 'dashboard-tooltip');
-      positionTooltip(x, y);
-    }};
-    const hideTooltip = () => {{
-      if (activeTooltipTarget) activeTooltipTarget.removeAttribute('aria-describedby');
-      activeTooltipTarget = null;
-      dashboardTooltip.style.display = 'none';
-      dashboardTooltip.setAttribute('aria-hidden', 'true');
-    }};
-    document.addEventListener('pointerover', event => {{
-      const target = tooltipTarget(event.target);
-      if (target) showTooltip(target, event.clientX, event.clientY);
-    }});
-    document.addEventListener('pointermove', event => {{
-      if (activeTooltipTarget && event.pointerType !== 'touch') positionTooltip(event.clientX, event.clientY);
-    }});
-    document.addEventListener('pointerout', event => {{
-      if (activeTooltipTarget && !activeTooltipTarget.contains(event.relatedTarget)) hideTooltip();
-    }});
-    document.addEventListener('focusin', event => {{
-      const target = tooltipTarget(event.target);
-      if (target) {{
-        const bounds = target.getBoundingClientRect();
-        showTooltip(target, bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
-      }}
-    }});
-    document.addEventListener('focusout', event => {{
-      if (activeTooltipTarget && !activeTooltipTarget.contains(event.relatedTarget)) hideTooltip();
-    }});
     document.querySelectorAll('.tab-button').forEach(button => {{
       button.addEventListener('click', () => {{
         document.querySelectorAll('.tab-button').forEach(tab => tab.setAttribute('aria-selected', 'false'));

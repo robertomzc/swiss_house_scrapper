@@ -1,7 +1,22 @@
+import json
 import re
 from datetime import datetime, timedelta, timezone
 
+from plotly.offline import get_plotlyjs
+
 from housing_monitor.dashboard import generate_dashboard, summarize_listings
+
+
+def page_without_plotly_library(path):
+    html = path.read_text(encoding="utf-8")
+    assert get_plotlyjs() in html, "Plotly must be embedded so the page works offline"
+    return html.replace(get_plotlyjs(), "")
+
+
+def map_points(html):
+    """Return the (latitude, longitude) pairs drawn on the map."""
+    data = re.search(r'Plotly\.newPlot\(\s*"listing-map",\s*(\[.*?\]),\s*\{"template"', html, re.S).group(1)
+    return [point for trace in json.loads(data) for point in zip(trace["y"], trace["x"])]
 
 
 def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listings(tmp_path):
@@ -34,7 +49,7 @@ def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listin
     output = tmp_path / "dashboard.html"
 
     dashboard_path, summary = generate_dashboard(listings, str(output), alert_count=7)
-    html = output.read_text(encoding="utf-8")
+    html = page_without_plotly_library(output)
 
     assert dashboard_path == str(output)
     assert summary["alert_count"] == 7
@@ -42,18 +57,9 @@ def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listin
     assert "price-surface-chart" in html
     assert "price-rooms-chart" in html
     assert "sqm-surface-chart" in html
-    assert 'class="scatter-chart"' in html
-    assert 'class="region-map"' in html
-    assert "map-legend" in html
-    assert 'id="dashboard-tooltip"' in html
-    assert 'data-tooltip-color="#2563eb"' in html
-    assert "tooltip-label" in html
-    assert "grid-template-columns: 90px minmax(0, 1fr)" in html
-    assert "line-height: 1.25" in html
-    assert "dashboardTooltip" in html
+    assert "plotly_click" in html
     assert "1 shown; 1 listings have no mappable location." in html
     assert "Approximate locations use offline postal-code area centroids" in html
-    assert "plotly_click" not in html
     assert "https://example.com/one" in html
     assert 'href="https://example.com/one"' in html
     assert "Second apartment" in html
@@ -69,22 +75,19 @@ def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listin
     assert not re.search(r"<link\b[^>]*\bhref\s*=", html, re.IGNORECASE)
     assert not re.search(r"<img\b[^>]*\bsrc\s*=", html, re.IGNORECASE)
     assert not re.search(r"@import|url\(\s*['\"]?https?://|fetch\(|XMLHttpRequest", html, re.IGNORECASE)
-    assert "plotly" not in html.lower()
     assert "maplibre" not in html.lower()
     assert "openfreemap" not in html.lower()
     assert "<th>Land (m²)</th>" not in html
     assert "<th>Year built</th>" not in html
     assert "<td>800,000</td>" in html
     assert "Listing URL:" not in html
-    assert "<b>Address:</b>" not in html
     assert "Current price:" in html
     assert "800,000 CHF" in html
     assert "<strong>Postal code:</strong> 1000" in html
     assert "<th>NPA</th>" in html
     assert "<td>1000</td>" in html
-    marker = re.search(r'class="map-marker"[^>]*data-lat="([^"]+)"', html)
-    assert marker
-    assert float(marker.group(1)) > 46.53
+    [(latitude, _)] = map_points(html)
+    assert latitude > 46.53
 
 
 def test_dashboard_escapes_listing_content_in_html_and_inline_data(tmp_path):
@@ -102,11 +105,10 @@ def test_dashboard_escapes_listing_content_in_html_and_inline_data(tmp_path):
     output = tmp_path / "dashboard.html"
 
     generate_dashboard([listing], str(output))
-    html = output.read_text(encoding="utf-8")
+    html = page_without_plotly_library(output)
 
     assert "</script><img src=x" not in html
     assert "&lt;/script&gt;&lt;img" in html
-    assert 'data-tooltip="Address: Lausanne &lt;/script&gt;&lt;img' in html
     assert "Latitude:" in html
     assert "Longitude:" in html
 
@@ -124,12 +126,11 @@ def test_map_supports_other_lausanne_postcode_areas(tmp_path):
         ],
         str(output),
     )
-    html = output.read_text(encoding="utf-8")
+    html = page_without_plotly_library(output)
 
     assert "1 shown; 0 listings have no mappable location." in html
-    marker = re.search(r'class="map-marker"[^>]*data-lat="([^"]+)"', html)
-    assert marker
-    assert float(marker.group(1)) > 46.51
+    [(latitude, _)] = map_points(html)
+    assert latitude > 46.51
 
 
 def test_map_includes_vaud_postcodes_outside_lausanne(tmp_path):
@@ -146,13 +147,12 @@ def test_map_includes_vaud_postcodes_outside_lausanne(tmp_path):
         ],
         str(output),
     )
-    html = output.read_text(encoding="utf-8")
+    html = page_without_plotly_library(output)
 
     assert "1 shown; 0 listings have no mappable location." in html
-    marker = re.search(r'class="map-marker"[^>]*data-lat="([^"]+)" data-lng="([^"]+)"', html)
-    assert marker
-    assert float(marker.group(1)) > 46.56
-    assert float(marker.group(2)) < 6.55
+    [(latitude, longitude)] = map_points(html)
+    assert latitude > 46.56
+    assert longitude < 6.55
 
 
 def test_summary_values_remain_available():
@@ -186,9 +186,7 @@ def test_room_bands_do_not_overlap_and_are_shown_in_order(tmp_path):
     _, summary = generate_dashboard(listings, str(output))
 
     assert summary["room_bands"] == {"< 2": 1, "2 - 2.5": 2, "3 - 3.5": 2, "4 - 4.5": 2, "5+": 2}
-    html = output.read_text(encoding="utf-8")
-    positions = [html.index(f"<span>{label}</span>") for label in ("&lt; 500k", "500k - 1.0M", "1.0M - 1.5M", "&gt; 1.5M")]
-    assert positions == sorted(positions)
+    assert list(summary["price_bands"]) == ["< 500k", "500k - 1.0M", "1.0M - 1.5M", "> 1.5M"]
 
 
 def test_price_falls_back_to_the_last_known_one():
@@ -205,7 +203,7 @@ def test_days_since_last_seen_replaces_the_active_column(tmp_path):
         [{"title": "Seen", "last_seen": three_days_ago.isoformat()}, {"title": "Unknown"}],
         str(output),
     )
-    html = output.read_text(encoding="utf-8")
+    html = page_without_plotly_library(output)
 
     assert "<th>Days since last seen</th>" in html
     assert '<td class="days-since-seen">3</td>' in html
