@@ -17,6 +17,7 @@ from plotly.offline import get_plotlyjs
 from housing_monitor.email_ingestion.model import _dt_from_iso, extract_npa
 
 
+# Area centroids, except lakeside towns: their areas extend into the lake, so the town position is used.
 _POSTCODE_CENTERS = {
     "1000": (46.566047, 6.689296),
     "1000-25": (46.5737, 6.6987),
@@ -28,7 +29,7 @@ _POSTCODE_CENTERS = {
     "1006": (46.5112, 6.6371),
     "1007": (46.5177, 6.6090),
     "1008": (46.544952, 6.600776),
-    "1009": (46.488358, 6.655733),
+    "1009": (46.512722, 6.659191),
     "1010": (46.537748, 6.655255),
     "1011": (46.5249, 6.6431),
     "1012": (46.527150, 6.656556),
@@ -37,35 +38,134 @@ _POSTCODE_CENTERS = {
     "1020": (46.535285, 6.589667),
     "1022": (46.528476, 6.575775),
     "1023": (46.556303, 6.577761),
+    "1025": (46.512379, 6.560255),
     "1026": (46.534817, 6.538241),
-    "1028": (46.494107, 6.529111),
+    "1027": (46.529797, 6.518091),
+    "1028": (46.515976, 6.527147),
+    "1029": (46.566238, 6.561944),
     "1030": (46.553432, 6.550766),
+    "1032": (46.565311, 6.602141),
     "1033": (46.582176, 6.595760),
+    "1034": (46.604286, 6.585406),
     "1036": (46.591205, 6.567349),
     "1040": (46.646880, 6.630558),
     "1041": (46.630980, 6.680325),
     "1052": (46.559325, 6.638705),
+    "1053": (46.586273, 6.657938),
     "1055": (46.598163, 6.691728),
+    "1058": (46.617630, 6.712462),
     "1062": (46.653623, 6.739940),
+    "1063": (46.671009, 6.737050),
     "1066": (46.550708, 6.668504),
+    "1068": (46.534130, 6.683383),
     "1070": (46.494461, 6.777825),
+    "1071": (46.484062, 6.778659),
     "1072": (46.538327, 6.763261),
+    "1073": (46.546036, 6.722091),
     "1077": (46.573747, 6.780229),
     "1081": (46.581283, 6.730502),
+    "1083": (46.587688, 6.765106),
     "1090": (46.521525, 6.705366),
     "1091": (46.505129, 6.724871),
-    "1095": (46.487557, 6.688063),
-    "1110": (46.494968, 6.505451),
+    "1092": (46.526302, 6.686538),
+    "1094": (46.508011, 6.673312),
+    "1095": (46.504875, 6.687106),
+    "1110": (46.513268, 6.494980),
     "1112": (46.530336, 6.496816),
+    "1114": (46.555744, 6.470258),
+    "1116": (46.574024, 6.453263),
+    "1122": (46.555565, 6.509151),
     "1124": (46.586053, 6.511944),
+    "1127": (46.549500, 6.448595),
     "1302": (46.575418, 6.537313),
+    "1303": (46.600410, 6.540643),
     "1304": (46.613493, 6.496868),
+    "1305": (46.612038, 6.530862),
     "1306": (46.628589, 6.549652),
+    "1307": (46.631748, 6.524569),
     "1315": (46.654509, 6.504814),
+    "1317": (46.671654, 6.536748),
+    "1377": (46.646629, 6.571374),
     "1510": (46.668096, 6.790222),
     "1608": (46.577559, 6.847400),
+    "1610": (46.571022, 6.825881),
     "1615": (46.528903, 6.848123),
     "1673": (46.607146, 6.816060),
+    "1699": (46.591221, 6.853760),
+    "1803": (46.477989, 6.830035),
+}
+
+# Used when an alert names the town but gives no postcode.
+_COMMUNE_POSTCODES = {
+    "belmont-sur-lausanne": "1092",
+    "denges": "1026",
+    "epalinges": "1066",
+    "lausanne": "1003",
+    "le mont-sur-lausanne": "1052",
+    "prilly": "1008",
+    "pully": "1009",
+    "préverenges": "1028",
+    "renens": "1020",
+    "villars-ste-croix": "1029",
+}
+
+# Rough background sketch for the map, as (longitude, latitude), simplified from swisstopo and BAFU outlines.
+# North shore of Lake Geneva, west to east.
+_LAKE_SHORE = (
+    (6.4203, 46.4682), (6.4383, 46.471), (6.4483, 46.4737), (6.4548, 46.4788), (6.4622, 46.4786),
+    (6.4609, 46.4817), (6.4628, 46.4863), (6.4694, 46.4908), (6.4768, 46.4907), (6.4819, 46.4919),
+    (6.4826, 46.4971), (6.4864, 46.5013), (6.4883, 46.5012), (6.4874, 46.5023), (6.4897, 46.5024),
+    (6.489, 46.501), (6.4901, 46.5027), (6.4942, 46.5035), (6.4943, 46.5048), (6.4956, 46.5042),
+    (6.5007, 46.5085), (6.502, 46.5128), (6.5076, 46.5158), (6.5131, 46.5149), (6.5133, 46.5166),
+    (6.5133, 46.5151), (6.5165, 46.5161), (6.5236, 46.5145), (6.536, 46.5078), (6.5392, 46.5072),
+    (6.5394, 46.5081), (6.5398, 46.5075), (6.5461, 46.5083), (6.5561, 46.5075), (6.5614, 46.5085),
+    (6.5652, 46.5121), (6.5728, 46.5133), (6.5779, 46.5174), (6.5828, 46.5183), (6.5871, 46.5171),
+    (6.5903, 46.5185), (6.5952, 46.5168), (6.6018, 46.5119), (6.605, 46.5111), (6.6049, 46.5125),
+    (6.6078, 46.5126), (6.608, 46.5117), (6.6149, 46.5103), (6.618, 46.5076), (6.6173, 46.5083),
+    (6.6185, 46.5091), (6.6211, 46.5071), (6.6235, 46.5078), (6.626, 46.5061), (6.6258, 46.5047),
+    (6.6264, 46.506), (6.6275, 46.5045), (6.629, 46.5052), (6.6282, 46.5065), (6.6321, 46.5072),
+    (6.6435, 46.5046), (6.6461, 46.5057), (6.6552, 46.5052), (6.6583, 46.506), (6.6625, 46.5052),
+    (6.6642, 46.5059), (6.6675, 46.5039), (6.6772, 46.5042), (6.6841, 46.5012), (6.688, 46.5016),
+    (6.692, 46.4997), (6.7006, 46.4981), (6.7217, 46.4865), (6.7303, 46.4866), (6.7341, 46.489),
+    (6.7439, 46.4894), (6.7517, 46.4862), (6.7608, 46.4801), (6.7781, 46.474), (6.7833, 46.4735),
+    (6.7889, 46.4744), (6.8009, 46.4713), (6.8091, 46.4706), (6.8078, 46.4701), (6.8086, 46.4691),
+    (6.8108, 46.4703), (6.8199, 46.4697), (6.8228, 46.4677), (6.8315, 46.468), (6.8348, 46.4641),
+    (6.8353, 46.4607), (6.8408, 46.4587), (6.8517, 46.4571), (6.8546, 46.4523), (6.8584, 46.4503),
+    (6.86, 46.447), (6.8652, 46.4485), (6.8695, 46.4476), (6.8732, 46.448), (6.8771, 46.4462),
+    (6.879, 46.4429), (6.8822, 46.4412), (6.8849, 46.4423), (6.8862, 46.4413), (6.8848, 46.4409),
+    (6.8863, 46.4413), (6.8886, 46.4401),
+)
+# Lausanne commune; its lake part is hidden under the lake.
+_LAUSANNE_OUTLINE = (
+    (6.6603, 46.6026), (6.6653, 46.6018), (6.6683, 46.5972), (6.6726, 46.5978), (6.6736, 46.5944),
+    (6.6811, 46.5961), (6.682, 46.5916), (6.6863, 46.5904), (6.7002, 46.5811), (6.7208, 46.5804),
+    (6.7172, 46.5713), (6.713, 46.5661), (6.7103, 46.5653), (6.7038, 46.5522), (6.7002, 46.5501),
+    (6.6982, 46.5426), (6.6913, 46.5446), (6.685, 46.5379), (6.6793, 46.5365), (6.6773, 46.5341),
+    (6.6708, 46.5329), (6.6686, 46.5264), (6.6645, 46.5263), (6.659, 46.52), (6.6542, 46.5181),
+    (6.6537, 46.5133), (6.6451, 46.5127), (6.6394, 46.5104), (6.642, 46.5059), (6.6406, 46.4549),
+    (6.5851, 46.4556), (6.5867, 46.5174), (6.5842, 46.5208), (6.5869, 46.5209), (6.5869, 46.5257),
+    (6.5894, 46.5276), (6.5994, 46.5233), (6.6038, 46.525), (6.6038, 46.5288), (6.6075, 46.5285),
+    (6.6074, 46.5315), (6.6129, 46.5354), (6.6102, 46.5398), (6.6117, 46.5402), (6.6123, 46.5501),
+    (6.6145, 46.549), (6.6199, 46.5511), (6.6225, 46.5456), (6.6254, 46.5443), (6.6255, 46.5412),
+    (6.6276, 46.5412), (6.6289, 46.5388), (6.6314, 46.5415), (6.6367, 46.5416), (6.6468, 46.5467),
+    (6.6557, 46.5419), (6.658, 46.5427), (6.6582, 46.5417), (6.6743, 46.538), (6.678, 46.5445),
+    (6.6848, 46.549), (6.6866, 46.554), (6.6856, 46.5562), (6.6812, 46.5556), (6.6794, 46.5567),
+    (6.6783, 46.5558), (6.6696, 46.5608), (6.6708, 46.5645), (6.6738, 46.5654), (6.6691, 46.5668),
+    (6.6618, 46.5632), (6.6611, 46.5602), (6.6571, 46.5616), (6.6599, 46.567), (6.6595, 46.5746),
+    (6.6572, 46.5745), (6.653, 46.587), (6.6464, 46.5903), (6.6531, 46.594), (6.6562, 46.5939),
+    (6.6596, 46.5957), (6.6574, 46.5992), (6.6603, 46.6026),
+)
+_MAP_TOWNS = {
+    "Lausanne": (6.6323, 46.5197),
+    "Renens": (6.5897, 46.5353),
+    "Prilly": (6.6008, 46.5450),
+    "Pully": (6.6592, 46.5127),
+    "Lutry": (6.6871, 46.5049),
+    "Epalinges": (6.6685, 46.5507),
+    "Le Mont": (6.6387, 46.5593),
+    "Bussigny": (6.5504, 46.5534),
+    "St-Sulpice": (6.5603, 46.5124),
+    "Morges": (6.4950, 46.5133),
 }
 
 _OPEN_LISTING_ON_CLICK = """
@@ -165,6 +265,9 @@ def _postcode_for_record(record: dict[str, Any]) -> str | None:
         postcode = extract_npa(candidate)
         if postcode is not None and str(postcode) in _POSTCODE_CENTERS:
             return str(postcode)
+    # "Lausanne (district)" is a whole region, not the town.
+    if explicit_postcode is None and "(district)" not in candidates[0].lower():
+        return _COMMUNE_POSTCODES.get(candidates[2].strip().lower())
     return None
 
 
@@ -184,7 +287,7 @@ def _map_location(record: dict[str, Any], index: int) -> tuple[float, float, str
 
     latitude, longitude = center
     angle = index * 2.399963229728653
-    radius = 0.00035 + (index % 5) * 0.00012
+    radius = 0.0003 * math.sqrt(index % 100)  # up to about 330 m
     latitude += math.sin(angle) * radius
     longitude += math.cos(angle) * radius / math.cos(math.radians(latitude))
     return latitude, longitude, f"Approximate center of postal code {postcode}"
@@ -367,6 +470,14 @@ def _scatter_chart(
     return _chart_html(figure, chart_id)
 
 
+def _map_area(outline: Iterable[tuple[float, float]], color: str) -> go.Scatter:
+    longitudes, latitudes = zip(*outline)
+    return go.Scatter(
+        x=longitudes, y=latitudes, mode="lines", fill="toself", fillcolor=color,
+        line={"color": "#94a3b8", "width": 1}, hoverinfo="skip",
+    )
+
+
 def _map_chart(points: list[dict[str, Any]]) -> str:
     if not points:
         return "<div class='empty'>No listing can be placed on the map.</div>"
@@ -377,13 +488,21 @@ def _map_chart(points: list[dict[str, Any]]) -> str:
         "colorscale": [[0, "#1b5fda"], [1, "#da1b1b"]],
         "colorbar": {"title": "CHF"},
     }
+    lake = (*_LAKE_SHORE, (_LAKE_SHORE[-1][0], 46.40), (_LAKE_SHORE[0][0], 46.40))
     figure = go.Figure([
+        _map_area(_LAUSANNE_OUTLINE, "#e2e8f0"),
+        _map_area(lake, "#bfdbfe"),
         _listing_markers(unpriced, "lng", "lat", {"color": "#64748b"}),
         _listing_markers(priced, "lng", "lat", price_colors),
     ])
-    figure.update_xaxes(title="Longitude (°E)")
+    for town, (longitude, latitude) in _MAP_TOWNS.items():
+        figure.add_annotation(x=longitude, y=latitude, text=f"<b>{town}</b>", showarrow=False, yshift=-16)
+    figure.add_annotation(x=6.59, y=46.49, text="<i>Lake Geneva</i>", showarrow=False, font={"color": "#1d4ed8"})
+    figure.update_xaxes(range=[6.49, 6.73], visible=False)
     # A degree of latitude is longer than a degree of longitude here.
-    figure.update_yaxes(title="Latitude (°N)", scaleanchor="x", scaleratio=1 / math.cos(math.radians(46.5)))
+    figure.update_yaxes(
+        range=[46.47, 46.61], visible=False, scaleanchor="x", scaleratio=1 / math.cos(math.radians(46.5))
+    )
     return _chart_html(figure, "listing-map", height=420)
 
 
@@ -549,8 +668,8 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
       <div class="panel"><h2>Price vs. rooms</h2>{price_rooms_chart}</div>
       <div class="panel"><h2>Price per m² vs. surface</h2>{sqm_surface_chart}</div>
       <div class="panel">
-      <h2>Vaud and nearby listings</h2>
-      <p class="map-note">Approximate locations use offline postal-code area centroids calculated from swisstopo's Official index of cities and towns (ch.swisstopo-vd.ortschaftenverzeichnis_plz); markers are spread slightly to avoid overlap. Listings without a supported NPA or exact coordinates are not shown. {len(map_data)} shown; {unlocated_count} listings have no mappable location.</p>
+      <h2>Map of Lausanne and nearby listings</h2>
+      <p class="map-note">Locations are approximate: listings without exact coordinates are spread around the center of their postal code or town (source: swisstopo). The background is a rough sketch; double-click the map to zoom out to all listings. {len(map_data)} shown; {unlocated_count} listings have no mappable location.</p>
       {_map_chart(map_data)}
       </div>
     </div>

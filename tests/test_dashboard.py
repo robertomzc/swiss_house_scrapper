@@ -16,7 +16,7 @@ def page_without_plotly_library(path):
 def map_points(html):
     """Return the (latitude, longitude) pairs drawn on the map."""
     data = re.search(r'Plotly\.newPlot\(\s*"listing-map",\s*(\[.*?\]),\s*\{"template"', html, re.S).group(1)
-    return [point for trace in json.loads(data) for point in zip(trace["y"], trace["x"])]
+    return [point for trace in json.loads(data) if trace["mode"] == "markers" for point in zip(trace["y"], trace["x"])]
 
 
 def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listings(tmp_path):
@@ -60,7 +60,7 @@ def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listin
     assert "sqm-surface-chart" in html
     assert "plotly_click" in html
     assert "1 shown; 1 listings have no mappable location." in html
-    assert "Approximate locations use offline postal-code area centroids" in html
+    assert "Locations are approximate" in html
     assert "https://example.com/one" in html
     assert 'href="https://example.com/one"' in html
     assert "Second apartment" in html
@@ -154,6 +154,22 @@ def test_map_includes_vaud_postcodes_outside_lausanne(tmp_path):
     [(latitude, longitude)] = map_points(html)
     assert latitude > 46.56
     assert longitude < 6.55
+
+
+def test_map_places_listings_that_only_name_a_known_town(tmp_path):
+    output = tmp_path / "dashboard.html"
+
+    generate_dashboard(
+        [
+            {"address": "Prilly", "commune": "Prilly"},
+            {"address": "Lausanne (district)", "commune": "Lausanne"},
+        ],
+        str(output),
+    )
+    html = page_without_plotly_library(output)
+
+    assert "1 shown; 1 listings have no mappable location." in html
+    assert map_points(html) == [(46.544952, 6.600776)]
 
 
 def test_summary_values_remain_available():
