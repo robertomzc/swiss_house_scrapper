@@ -25,7 +25,8 @@ def _parse_html_listings(msg: EmailMessage) -> list[dict]:
                 continue
             title = re.sub(r'\s+', ' ', heading.get_text(' ', strip=True))
             row_text = re.sub(r'\s+', ' ', ' '.join(row.stripped_strings))
-            location = row_text.split(title, 1)[-1].split('Appartement', 1)[0].strip()
+            # The location is followed by the property type: "Appartement · 3.5 Pièces" or "Maison · ...".
+            location = re.split(r'\bAppartement\b|\S+ ·', row_text.split(title, 1)[-1], maxsplit=1)[0].strip()
             street_first = re.match(
                 r'^(?P<commune>[^,]+),\s*(?P<street>(?:Avenue|Rue|Route|Chemin|Place|Boulevard)\b.+)$',
                 location,

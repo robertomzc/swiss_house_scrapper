@@ -3,7 +3,13 @@ from email.message import EmailMessage
 import pytest
 
 from housing_monitor.email_ingestion.parsers import parse_email
-from housing_monitor.email_ingestion.parsers.common import detect_source_site
+from housing_monitor.email_ingestion.parsers.common import (
+    detect_source_site,
+    extract_address,
+    extract_price,
+    extract_rooms,
+    extract_surface,
+)
 
 
 def make_email(sender, body):
@@ -72,3 +78,25 @@ def test_newhome_text_keeps_a_block_identified_only_by_its_price():
     assert [entry['price'] for entry in parse_email(msg)] == [900000]
     msg = make_email('no-reply@newhome.ch', '1026 Denges\nSelling price CHF 900,000\n\n1003 Lausanne\nSelling price CHF 800,000\n')
     assert [entry['price'] for entry in parse_email(msg)] == [900000, 800000]
+
+
+def test_properstar_house_address_stops_before_the_property_type():
+    msg = EmailMessage()
+    msg['From'] = 'noreply@properstar.com'
+    msg.set_content(
+        '<table><tr><td><h3 class="listing-title">Belle villa</h3> Epalinges '
+        '<p>Maison · 5 Pièces</p><p class="price-value">CHF 1 170 000</p>'
+        '<a href="https://www.properstar.ch/listing/1">x</a></td></tr></table>',
+        subtype='html',
+    )
+    assert [(entry['address'], entry['price']) for entry in parse_email(msg)] == [('Epalinges', 1170000)]
+
+
+@pytest.mark.parametrize('footer', ['© 2026\n2026 newhome.ch AG', 'Properstar SA, Rue Centrale 8'])
+def test_company_footer_is_not_an_address(footer):
+    assert extract_address(footer) is None
+
+
+def test_values_are_not_read_from_inside_tracking_links():
+    text = 'https://u1.ct.sendgrid.net/ls/click?upn=a-6m2-3room-CHF4000\n80 m2\n4.5 rooms\nCHF 1,065,000.–'
+    assert (extract_surface(text), extract_rooms(text), extract_price(text)) == (80, 4.5, 1065000)

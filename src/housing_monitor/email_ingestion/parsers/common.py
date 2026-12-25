@@ -203,10 +203,15 @@ def split_listing_blocks(text: str, allowed_hosts: tuple[str, ...] = ()) -> list
     return blocks or [text]
 
 
+def _without_urls(text: str) -> str:
+    # Tracking links contain random characters that can look like "6m2" or "3room".
+    return URL_RE.sub(' ', text)
+
+
 def extract_price(text: str) -> Optional[int]:
     if not text:
         return None
-    match = PRICE_RE.search(text)
+    match = PRICE_RE.search(_without_urls(text))
     if not match:
         return None
     value = match.group(1)
@@ -224,6 +229,7 @@ def extract_price(text: str) -> Optional[int]:
 
 
 def extract_rooms(text: str) -> Optional[float]:
+    text = _without_urls(text)
     match = re.search(
         r'\bRooms?\s*:\s*(\d+(?:[.,]\d+)?)',
         text,
@@ -239,7 +245,7 @@ def extract_rooms(text: str) -> Optional[float]:
 
 
 def extract_surface(text: str) -> Optional[float]:
-    match = SURFACE_RE.search(text)
+    match = SURFACE_RE.search(_without_urls(text))
     if not match:
         return None
     return float(match.group(1).replace(',', '.'))
@@ -447,7 +453,7 @@ def _valid_address_candidate(value: str) -> bool:
         return False
 
     lowered = candidate.lower()
-    if any(token in lowered for token in ['alertes pour ta recherche', 'découvre toutes les mises à jour', 'voir toutes les mises à jour', 'property suggestions', 'newly added properties match your search', 'following properties correspond to your search', 'you have new alerts', 'search alert', 'manage notifications', 'all results', 'search criteria', 'se désinscrire', 'properstar.com', 'lookmove team', 'this is an automatically generated e-mail']):
+    if any(token in lowered for token in ['alertes pour ta recherche', 'découvre toutes les mises à jour', 'voir toutes les mises à jour', 'property suggestions', 'newly added properties match your search', 'following properties correspond to your search', 'you have new alerts', 'search alert', 'manage notifications', 'all results', 'search criteria', 'se désinscrire', 'properstar.com', 'properstar sa', 'newhome.ch ag', '©', 'lookmove team', 'this is an automatically generated e-mail']):
         return False
     if _is_noise_address(candidate):
         return False
