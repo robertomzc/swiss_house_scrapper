@@ -34,6 +34,9 @@ def export_email_samples(label: str, output_dir: str, host: str, username: str, 
 
 if __name__ == '__main__':
     import yaml
+    from dotenv import load_dotenv
+
+    load_dotenv()
 
     cfg_path = os.path.join(os.getcwd(), 'config.yaml')
     cfg = yaml.safe_load(open(cfg_path, 'r', encoding='utf-8')) if os.path.exists(cfg_path) else {}
@@ -41,7 +44,7 @@ if __name__ == '__main__':
     label = cfg.get('gmail_label', 'Lausanne Housing')
     output_dir = cfg.get('sample_emails_dir', 'data/sample_emails')
     host = cfg.get('imap_host', 'imap.gmail.com')
-    unread_only = cfg.get('fetch_unread_only', True)
+    unread_only = cfg.get('unread_only', True)
     user = os.getenv('EMAIL_USER')
     password = os.getenv('EMAIL_PASSWORD')
 

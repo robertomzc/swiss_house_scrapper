@@ -8,10 +8,7 @@ packages = [{ include = "housing_monitor", from = "src" }]
 
 [tool.poetry.dependencies]
 python = "^3.13"
-requests = "^2.32.4"
 beautifulsoup4 = "^4.12.3"
-playwright = "^1.50.0"
-pytest = "^8.3.0"
 pyyaml = "^6.0.3"
 python-dotenv = "^1.1.0"
 

@@ -4,18 +4,18 @@ This project reads apartment alerts from email, extracts the listing details, an
 
 ## What it does
 - connects to the configured Gmail label
-- reads ImmoScout24 alert emails
+- reads alert emails from ImmoScout24, immobilier.ch, Lookmove, Comparis, Newhome and Properstar
 - extracts address, price, rooms, and area information
-- normalizes the data into a reusable property model
+- normalizes the data into one listing model
 - keeps the latest listing state in JSON so changes can be observed later
 
 ## Project layout
-- `src/housing_monitor/models.py`: shared property and filter models
-- `src/housing_monitor/utils.py`: reusable helpers
 - `src/housing_monitor/email_ingestion/imap_client.py`: Gmail IMAP access
-- `src/housing_monitor/email_ingestion/parsers/immoscout24.py`: email parser
+- `src/housing_monitor/email_ingestion/parsers/`: one parser per site, plus shared helpers in `common.py`
 - `src/housing_monitor/email_ingestion/model.py`: stored listing/history model
 - `src/housing_monitor/email_ingestion/storage.py`: JSON persistence logic
+- `src/housing_monitor/email_ingestion/archives.py`: index of processed emails
+- `src/housing_monitor/dashboard.py`: dashboard generation
 - `src/housing_monitor/pipeline.py`: main processing flow
 - `run_pipeline.py`: script to run the pipeline manually
 - `config.yaml`: mailbox and storage settings
@@ -35,6 +35,8 @@ The project requires Python 3.13. Run Python and test commands through Poetry
 (`poetry run python ...`, `poetry run pytest ...`) so they use the project's
 virtual environment instead of a potentially different system interpreter.
 
+Copy `.env.example` to `.env` and fill in your address and a Gmail app password. Never commit `.env`.
+
 ## Run
 ```bash
 poetry run housing-monitor
@@ -42,8 +44,15 @@ poetry run housing-monitor
 
 The pipeline generates `data/artifacts/dashboard.html` with price/surface and price/room charts, a schematic Lausanne map, summary histograms, and an all-listings table. The dashboard is self-contained and can be opened directly as a `file://` URL without network access. The map is a fixed illustration rather than a street map; locations inferred from Lausanne postcodes are approximate, while exact coordinates are used when available. Listing links remain clickable and need internet only when opened.
 
+### How listings are identified
+Sites are kept separate, so a flat advertised on two sites appears twice. Within a site, a listing is identified by address, rooms and surface. Without a surface, the site's own listing ID is used, or else address, rooms and title.
+
+### Rebuilding the data
+Emails are not stored locally; Gmail is the only source. To rebuild everything (for example after a parser fix or a filter change), set `unread_only: false`, move `listings.json` and `processed_messages.json` out of `data/artifacts/`, and run again. Alerts deleted from Gmail cannot be recovered. An email that fails or contains no listing is retried on the next run.
+
 ## Parser validation
 Downloaded email samples and their expected outputs live under `data/email_training_set/<source>/` and remain separate from generated artifacts.
+Samples are committed: remove your address and link tokens before adding one. `tests/test_training_set_privacy.py` checks this.
 The corpus-backed parser checks are in `tests/test_email_training_set.py` and can be run with:
 ```bash
 poetry run pytest tests/test_email_training_set.py
