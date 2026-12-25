@@ -103,7 +103,6 @@ def test_process_message_skips_rejected_entries_before_upsert(monkeypatch):
         lambda listings, listing, observation: upserted.append(listing.url),
     )
 
-    count = pipeline._process_message(msg, {}, {}, listing_filter={})
+    pipeline._process_message(msg, {}, {}, listing_filter={})
 
-    assert count == 1
     assert upserted == ['https://example.com/accepted']

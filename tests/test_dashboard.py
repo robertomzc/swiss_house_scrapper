@@ -48,11 +48,12 @@ def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listin
     }
     output = tmp_path / "dashboard.html"
 
-    dashboard_path, summary = generate_dashboard(listings, str(output), alert_count=7)
+    dashboard_path, summary = generate_dashboard(listings, str(output), new_emails=7)
     html = page_without_plotly_library(output)
 
     assert dashboard_path == str(output)
-    assert summary["alert_count"] == 7
+    assert summary["new_emails"] == 7
+    assert "<small>New emails in last run</small><strong>7</strong>" in html
     assert summary["total_listings"] == 2
     assert "price-surface-chart" in html
     assert "price-rooms-chart" in html

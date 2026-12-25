@@ -122,3 +122,14 @@ def test_corrupt_processed_index_prints_a_warning(tmp_path, capsys):
     path.write_text('{broken')
     assert load_processed_messages(str(path)) == {}
     assert 'WARNING' in capsys.readouterr().out
+
+
+def test_dashboard_counts_the_emails_read_in_the_last_run(run, tmp_path):
+    def new_emails():
+        html = (tmp_path / 'data' / 'artifacts' / 'dashboard.html').read_text(encoding='utf-8')
+        return html.split('New emails in last run</small><strong>')[1].split('<')[0]
+
+    run(make_alert('<a@x>'), make_alert('<b@x>'))
+    assert new_emails() == '2'
+    run(make_alert('<a@x>'), make_alert('<b@x>'), make_alert('<c@x>'))
+    assert new_emails() == '1'

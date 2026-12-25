@@ -78,18 +78,17 @@ def _should_keep_listing_entry(entry, listing_filter):
 
 def _process_message(msg, listings, seen_index, listing_filter=None):
     if message_key(msg) in seen_index:
-        return 0
+        return
 
     parsed_entries = parse_email(msg)
     if not parsed_entries:
         # Not marked as processed, so a later parser fix can still pick it up.
         print(f"Skipped a message — no listings found: {msg.get('Subject')}")
-        return 0
+        return
 
     observed_at = _message_observed_at(msg)
     source_site = parsed_entries[0].get('source_site', 'unknown')
 
-    processed_entries = 0
     for entry in parsed_entries:
         if not _should_keep_listing_entry(entry, listing_filter or {}):
             print(f"Filtered listing: {entry.get('url', 'unknown URL')}")
@@ -120,10 +119,8 @@ def _process_message(msg, listings, seen_index, listing_filter=None):
         )
         upsert(listings, listing, obs)
         print(f'Upserted: {listing.title} | source={source_site} | price={price} | rooms={rooms} | surface={surface} | email_date={observed_at.date()}')
-        processed_entries += 1
 
     mark_message_processed(msg, seen_index)
-    return processed_entries
 
 
 def main():
@@ -146,10 +143,10 @@ def main():
     mode_label = 'unread' if unread_only else 'all'
     print(f'Found {len(msgs)} {mode_label} messages in label "{label}"')
 
-    total_items = 0
+    already_processed = len(seen_index)
     for msg in sorted(msgs, key=_message_observed_at):
         try:
-            total_items += _process_message(
+            _process_message(
                 msg,
                 listings,
                 seen_index,
@@ -164,7 +161,7 @@ def main():
     save_processed_messages(seen_index, processed_path)
 
     dashboard_path = cfg.get('dashboard_path', 'data/artifacts/dashboard.html')
-    generated_dashboard, _ = generate_dashboard(listings, output_path=dashboard_path, alert_count=total_items)
+    generated_dashboard, _ = generate_dashboard(listings, output_path=dashboard_path, new_emails=len(seen_index) - already_processed)
     print(f'Generated dashboard: {generated_dashboard}')
 
     print(f'\nSummary ({len(listings)} listings):')

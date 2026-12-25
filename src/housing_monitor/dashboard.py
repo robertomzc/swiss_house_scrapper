@@ -253,12 +253,12 @@ def _band_distribution(values: list[float], bands: list[tuple[str, float, float 
     return counts
 
 
-def summarize_listings(listings: Any, alert_count: int | None = None) -> dict[str, Any]:
+def summarize_listings(listings: Any, new_emails: int = 0) -> dict[str, Any]:
     if isinstance(listings, (str, Path)):
         path = Path(listings)
         if not path.exists():
             return {
-                "alert_count": alert_count or 0,
+                "new_emails": new_emails,
                 "total_listings": 0,
                 "average_price_chf": None,
                 "median_price_chf": None,
@@ -299,7 +299,7 @@ def summarize_listings(listings: Any, alert_count: int | None = None) -> dict[st
     surface_bands = _band_distribution(valid_surface, [("< 40 m²", 0, 40), ("40 - 60 m²", 40, 60), ("60 - 90 m²", 60, 90), ("> 90 m²", 90, None)])
 
     summary = {
-        "alert_count": alert_count if alert_count is not None else len(records),
+        "new_emails": new_emails,
         "total_listings": len(records),
         "average_price_chf": round(mean(valid_prices), 2) if valid_prices else None,
         "median_price_chf": round(median(valid_prices), 2) if valid_prices else None,
@@ -387,8 +387,8 @@ def _map_chart(points: list[dict[str, Any]]) -> str:
     return _chart_html(figure, "listing-map", height=420)
 
 
-def generate_dashboard(listings: Any, output_path: str | None = None, alert_count: int | None = None) -> tuple[str, dict[str, Any]]:
-    summary = summarize_listings(listings, alert_count=alert_count)
+def generate_dashboard(listings: Any, output_path: str | None = None, new_emails: int = 0) -> tuple[str, dict[str, Any]]:
+    summary = summarize_listings(listings, new_emails=new_emails)
     target = output_path or "data/artifacts/dashboard.html"
     html_path = Path(target)
     html_path.parent.mkdir(parents=True, exist_ok=True)
@@ -525,7 +525,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
 <body>
   <div class="container">
     <h1>Housing Monitor Dashboard</h1>
-    <div class="subtitle">Normalized metrics from parsed property alerts. Alerts: {summary['alert_count']}; unique listings: {summary['total_listings']}</div>
+    <div class="subtitle">{summary['total_listings']} listings collected from property alert emails</div>
 
     <div class="tabs" role="tablist" aria-label="Dashboard views">
       <button class="tab-button" id="overview-tab" role="tab" aria-controls="overview-panel" aria-selected="true">Overview</button>
@@ -534,7 +534,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
 
     <section class="tab-panel" id="overview-panel" role="tabpanel" aria-labelledby="overview-tab">
     <div class="cards">
-      <div class="card"><small>Parsed alerts</small><strong>{summary['alert_count']}</strong></div>
+      <div class="card"><small>New emails in last run</small><strong>{summary['new_emails']}</strong></div>
       <div class="card"><small>Unique listings</small><strong>{summary['total_listings']}</strong></div>
       <div class="card"><small>Avg. price</small><strong>{summary['average_price_chf'] if summary['average_price_chf'] is not None else 'n/a'}</strong></div>
       <div class="card"><small>Median price</small><strong>{summary['median_price_chf'] if summary['median_price_chf'] is not None else 'n/a'}</strong></div>
