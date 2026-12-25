@@ -25,6 +25,30 @@ def extract_npa(value: Optional[str]) -> Optional[int]:
     return int(match.group(1)) if match else None
 
 
+_STREET_RE = re.compile(
+    r"\b(?:avenue|rue|route|chemin|boulevard|place|square|all[ée]e|impasse|quai|voie|street|road|passage)\b",
+    re.IGNORECASE,
+)
+
+
+def extract_commune(address: Optional[str]) -> Optional[str]:
+    """Return the commune: the text after the postcode, or else the part that is not a street."""
+    after_npa = re.search(r"(?<!\d)\d{4}\s+(?:\d{1,2}\s+)?([A-Za-zÀ-ÖØ-öø-ÿ][^,]*)", address or "")
+    if after_npa:
+        candidate = after_npa.group(1)
+    else:
+        parts = [part.strip() for part in (address or "").split(",")]
+        candidate = next(
+            (part for part in parts if part and not re.search(r"\d", part) and not _STREET_RE.search(part)),
+            "",
+        )
+    candidate = re.sub(r"\s*\(district\)|\s*\([A-Z]{2}\)|\s+[A-Z]{2}$", "", candidate.strip())  # "Cugy (VD)", "Renens VD"
+    in_brackets = re.search(r"\(([^)]+)\)", candidate)  # "La Croix (Lutry)" is in Lutry
+    if in_brackets:
+        candidate = in_brackets.group(1)
+    return re.sub(r"\s+\d+$", "", candidate.strip()) or None  # "Lausanne 27"
+
+
 def listing_id_from_url(url: Optional[str]) -> Optional[str]:
     """Return the site's own listing ID when the link contains one."""
     match = re.search(r"/(?:listing|buy|rent)/(\d+)", unquote(url or ""), re.IGNORECASE)
@@ -39,15 +63,21 @@ def _dt_from_iso(s: str) -> datetime:
 
 
 def build_property_key(listing: "Listing") -> str:
-    identity_parts = [
+    """Identify a listing within its site.
+
+    Many alerts only give a town and no surface, so address and rooms alone would
+    merge different flats: then use the site's own ID, or else the title.
+    """
+    site = _normalize_text(listing.source_site)
+    listing_id = listing_id_from_url(listing.url)
+    if listing.surface_m2 is None and listing_id:
+        return f"{site}|id|{listing_id}"
+    return "|".join([
+        site,
         _normalize_text(listing.address),
-        _normalize_text(listing.commune),
-        _normalize_text(listing.canton),
-        str(listing.rooms).replace(".", ",") if listing.rooms is not None else "",
-        str(listing.surface_m2).replace(".", ",") if listing.surface_m2 is not None else "",
-        _normalize_text(listing.listing_type),
-    ]
-    return "|".join(identity_parts)
+        str(listing.rooms) if listing.rooms is not None else "",
+        str(float(listing.surface_m2)) if listing.surface_m2 is not None else _normalize_text(listing.title),
+    ])
 
 
 ObservationKind = Literal["new", "active", "price_change", "delisted", "duplicate"]
@@ -69,7 +99,7 @@ class Listing:
     title: Optional[str] = None
     listing_type: Optional[str] = None
     address: Optional[str] = None
-    npa: Optional[str] = None
+    npa: Optional[int] = None
     commune: Optional[str] = None
     canton: Optional[str] = None
     lat: Optional[float] = None
@@ -114,7 +144,8 @@ class Listing:
 
     @property
     def current_price(self) -> Optional[int]:
-        return self.observations[-1].price if self.observations else None
+        """Last known price: an alert without a price doesn't erase it."""
+        return next((o.price for o in reversed(self.observations) if o.price is not None), None)
 
     @property
     def days_on_market(self) -> int:

@@ -26,7 +26,7 @@ from housing_monitor.email_ingestion.archives import (
 )
 from housing_monitor.email_ingestion.imap_client import fetch_messages
 from housing_monitor.email_ingestion.parsers import parse_email
-from housing_monitor.email_ingestion.model import Listing, Observation
+from housing_monitor.email_ingestion.model import Listing, Observation, extract_commune
 from housing_monitor.email_ingestion.storage import load_listings, save_listings, upsert
 from housing_monitor.dashboard import generate_dashboard
 
@@ -105,9 +105,10 @@ def _process_message(msg, listings, seen_index, listing_filter=None):
         listing = Listing(
             url=url,
             source_site=source_site,
-            title=address or entry.get('title') or f'{source_site} listing',
+            title=entry.get('title') or address or f'{source_site} listing',
             address=address,
             npa=entry.get('npa'),
+            commune=extract_commune(address),
             rooms=rooms,
             surface_m2=surface,
         )

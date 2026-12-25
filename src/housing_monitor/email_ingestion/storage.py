@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime, timezone
 from tempfile import NamedTemporaryFile
 from typing import Dict
 from urllib.parse import urlsplit
@@ -84,14 +83,18 @@ def upsert(listings: Dict[str, Listing], new_listing: Listing, observation: Obse
     key = new_listing.property_key or build_property_key(new_listing)
     new_listing.property_key = key
     existing = listings.get(key)
-    now = datetime.now(timezone.utc)
+    seen_at = observation.observed_at
 
     if existing is None:
-        new_listing.first_seen = now
-        new_listing.last_seen = now
+        new_listing.first_seen = seen_at
+        new_listing.last_seen = seen_at
         new_listing.observations.append(_classify_observation(None, observation))
         listings[key] = new_listing
         return
+
+    existing.first_seen = min(existing.first_seen, seen_at)
+    existing.last_seen = max(existing.last_seen, seen_at)
+    existing.is_active = True
 
     if new_listing.url and urlsplit(new_listing.url).path not in ('', '/'):
         existing_url_path = urlsplit(existing.url or '').path
@@ -121,10 +124,6 @@ def upsert(listings: Dict[str, Listing], new_listing: Listing, observation: Obse
             for obs in existing.observations
         ):
             existing.observations.append(classified)
-        existing.last_seen = now
-        existing.is_active = True
         return
 
     existing.observations.append(classified)
-    existing.last_seen = now
-    existing.is_active = True
