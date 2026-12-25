@@ -63,7 +63,7 @@ Delete search alert
     assert entries[0]['surface_m2'] == 77.0
 
 
-def test_upsert_records_duplicate_observation():
+def test_upsert_ignores_the_same_price_on_the_same_day():
     listings = {}
     now = datetime.now(timezone.utc)
 
@@ -88,8 +88,7 @@ def test_upsert_records_duplicate_observation():
     upsert(listings, duplicate, duplicate_obs)
 
     stored = next(iter(listings.values()))
-    assert any(o.kind == 'duplicate' for o in stored.observations)
-    assert stored.observations[-1].kind == 'duplicate'
+    assert [o.kind for o in stored.observations] == ['new']
 
 
 def test_upsert_records_price_change_observation():

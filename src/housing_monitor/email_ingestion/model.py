@@ -87,7 +87,7 @@ def is_same_listing(first: "Listing", second: "Listing") -> bool:
     return _details_key(first) == _details_key(second)
 
 
-ObservationKind = Literal["new", "active", "price_change", "delisted", "duplicate"]
+ObservationKind = Literal["new", "active", "price_change", "delisted"]
 
 
 @dataclass

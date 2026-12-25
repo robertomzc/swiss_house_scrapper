@@ -44,9 +44,7 @@ def _sort_and_label(observations: list[Observation]) -> None:
     observations.sort(key=lambda obs: obs.observed_at)
     last_price = None
     for index, obs in enumerate(observations):
-        if any(_matches_observation(earlier, obs) for earlier in observations[:index]):
-            obs.kind = "duplicate"
-        elif index == 0:
+        if index == 0:
             obs.kind = "new"
         elif None not in (obs.price, last_price) and obs.price != last_price:
             obs.kind = "price_change"
@@ -95,7 +93,7 @@ def upsert(listings: Dict[str, Listing], new_listing: Listing, observation: Obse
     if new_listing.npa is not None and existing.npa is None:
         existing.npa = new_listing.npa
 
-    # Record a repeated alert at most once.
-    if sum(_matches_observation(obs, observation) for obs in existing.observations) < 2:
+    # The same price seen again on the same day adds nothing to the history.
+    if not any(_matches_observation(obs, observation) for obs in existing.observations):
         existing.observations.append(replace(observation))
     _sort_and_label(existing.observations)
