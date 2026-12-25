@@ -99,7 +99,7 @@ def test_immoscout_training_urls_match_listings_not_municipality_guide():
     assert '/buy/4003567023?' in urls_by_address['Grand-Rue, 1302 Vufflens-la-Ville']
     assert '/buy/4003567001?' in urls_by_address['1041 Poliez-Pittet']
     assert all('municipality-guide' not in url for url in urls_by_address.values())
-    assert all('utm_content=557cdc01-' in url for url in urls_by_address.values())
+    assert all('utm_content=00000000-' in url for url in urls_by_address.values())
 
 
 @pytest.mark.parametrize(

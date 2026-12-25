@@ -1,104 +1,12 @@
-Delivered-To: roberto.suscriptions@gmail.com
-Received: by 2002:a2e:a605:0:b0:3ab:3511:4041 with SMTP id v5csp2373671ljp;
-        Tue, 20 Oct 2026 01:12:46 -0700 (PDT)
-X-Received: by 2002:a05:600c:3513:b0:4a1:a39b:e75b with SMTP id
- 5b1f17b1804b1-4a1d7607560mr216179205e9.21.1792483966386;        Tue, 20 Oct
- 2026 01:12:46 -0700 (PDT)
-ARC-Seal: i=1; a=rsa-sha256; t=1792483966; cv=none;
-        d=google.com; s=arc-20260327;
-        b=d+f4KeP28bQAd8Cf/CLrU28QK10KeEPdlU4GU/LStO1MRmtaXeoaGi9jv0xC2amc21
-         buXM8DsVtHxAn2TszY7a+8kZWrzp/Kd5qJNlbn1mwLISGtDUWaX5naHov3vU5h69uFZ0
-         NoXcsogXnIftP+3ERkDdq3rDKw4RTpvG0wZVqepjMnHtT1eS0/BVowlEBObS4SDSOvbj
-         bG5XzORP0IYJRrK5mYP2zLFoBlyTk/LeiL/mgyc7TVe/Rok60qzWACApJajmXnaDWnp3
-         bvo02q9F/dv45Ati+9jjVkNFGZXkaYUltiwwlMOIfeaMmkTWxGNYo54T6AzUPMgnMsRb
-         ZZrA==
-ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com;
- s=arc-20260327;       
- h=feedback-id:list-unsubscribe-post:list-unsubscribe:date:message-id        
- :mime-version:subject:to:from:dkim-signature:dkim-signature;       
- bh=xcgHF7xAwAoVQ0BgXz3YgiF10RccQrFQrJaR7gIxTig=;       
- fh=GiaqfUe5KkBwjzvwFX01b41WrICtwgYrtiUhuGbKQcI=;       
- b=rJLb3VBRccfVlcNpKH1eu1HG67VK85ZAttcqjCjMdCuWd5DoEI+/qi46VHX47xsXlV        
- 2956MbJ14j8b8adkG45qNM2TLTX6ZjzEEW5OCrRhk6LoV0h4b08ZYxTck7kyrUCFww0v        
- pnuV9tfHBGjA6u0E8fNvTat1Wa+zJ5WKMk8VjXeNYAfAl5CToCXMhVn2aMuj+rP5sL6N        
- p0XrfPRmYkLPoVYXe2weTnt2KhIU87DvIR/qpFOK2CwSWnKQT2RoMc0gQXI3fAPLamMC        
- I87RvwF49deRrrZIWq8nFjKUGoiZtaVBwYFs1ZgeduEd8/VWXcTdWrmoJO83p0hcp1KV        
- OmzA==;        dara=google.com
-ARC-Authentication-Results: i=1; mx.google.com;       dkim=pass
- header.i=@notification.immoscout24.ch
- header.s=ctoe4iq6at56jobwzp2er3rb7f2qwmb2 header.b=fWqSnFmN;       dkim=pass
- header.i=@amazonses.com header.s=qftdzk2dqsatjnlrq4r5brjbihpfcrsh
- header.b=Rpq25GSW;       spf=pass (google.com: domain of =?utf-8?q?010701a1?=
- =?utf-8?q?585ebb92-4b1bf2a9-04de-4560-a4d0-619c907d4da4-000000=40mail=2Enot?=
- =?utf-8?q?ification=2Eimmoscout24=2Ech?= designates 206.55.159.218 as
- permitted sender) =?utf-8?q?smtp=2Emailfrom=3D010701a1585ebb92-4b1bf2a9-04d?=
- =?utf-8?q?e-4560-a4d0-619c907d4da4-000000=40mail=2Enotification=2Eimmoscout?=
- =?utf-8?q?24=2Ech=3B?=       dmarc=pass (p=REJECT sp=REJECT dis=NONE)
- header.from=notification.immoscout24.ch
-Return-Path: =?utf-8?q?=3C010701a1585ebb92-4b1bf2a9-04de-4560-a4d0-619c907d4?=
- =?utf-8?q?da4-000000=40mail=2Enotification=2Eimmoscout24=2Ech=3E?=
-Received: from h159-218.smtp-out.eu-central-1.amazonses.com
- (h159-218.smtp-out.eu-central-1.amazonses.com. [206.55.159.218])        by
- mx.google.com with ESMTPS id
- ffacd0b85a97d-48e1d820e38si3635202f8f.164.2026.10.20.01.12.46        for
- <roberto.suscriptions@gmail.com>        (version=TLS1_3
- cipher=TLS_AES_128_GCM_SHA256 bits=128/128);        Tue, 20 Oct 2026 01:12:46
- -0700 (PDT)
-Received-SPF: pass (google.com: domain of =?utf-8?q?010701a1585ebb92-4b1bf2a?=
- =?utf-8?q?9-04de-4560-a4d0-619c907d4da4-000000=40mail=2Enotification=2Eimmo?=
- =?utf-8?q?scout24=2Ech?= designates 206.55.159.218 as permitted sender)
- client-ip=206.55.159.218;
-Authentication-Results: mx.google.com;       dkim=pass
- header.i=@notification.immoscout24.ch
- header.s=ctoe4iq6at56jobwzp2er3rb7f2qwmb2 header.b=fWqSnFmN;       dkim=pass
- header.i=@amazonses.com header.s=qftdzk2dqsatjnlrq4r5brjbihpfcrsh
- header.b=Rpq25GSW;       spf=pass (google.com: domain of =?utf-8?q?010701a1?=
- =?utf-8?q?585ebb92-4b1bf2a9-04de-4560-a4d0-619c907d4da4-000000=40mail=2Enot?=
- =?utf-8?q?ification=2Eimmoscout24=2Ech?= designates 206.55.159.218 as
- permitted sender) =?utf-8?q?smtp=2Emailfrom=3D010701a1585ebb92-4b1bf2a9-04d?=
- =?utf-8?q?e-4560-a4d0-619c907d4da4-000000=40mail=2Enotification=2Eimmoscout?=
- =?utf-8?q?24=2Ech=3B?=       dmarc=pass (p=REJECT sp=REJECT dis=NONE)
- header.from=notification.immoscout24.ch
-DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/simple;
-	s=ctoe4iq6at56jobwzp2er3rb7f2qwmb2; d=notification.immoscout24.ch;
-	t=1792483966;	=?utf-8?q?h=3DFrom=3ATo=3ASubject=3AMIME-Version=3AContent-Ty?=
- =?utf-8?q?pe=3AMessage-ID=3ADate=3AList-Unsubscribe=3AList-Unsubscribe-Post?=
- =?utf-8?q?=3B?=	bh=+63M1QmImgVRHiTptG5SS1eiEPX4DgfBR5XQWSUABlw=;
-	b=fWqSnFmNiVVAQQP6NKbLJN+H0qmz+mTI28dJohI0YDz0jfQDEscpJ3x1TfPzazaV
-	tgiczB+KVpvRZWJuHc1QQbyzwXfDA9C2dlhZOXHbRVaaGm9SVscLUe/+s7CTNPVuNYC
-	lu+LSIC6dazIIjHZ6ta2uD0/5XSzzJXGwWo0FvZlN28wh6MoHpt751NohZcsoDsZNtV
-	KlREPDHr01s5ZhCNTN93D9fsm7pDyZgB1d2BxIM0aKps93p5psC+jVIGdQCh9Co8t10
-	QdHboT/ytmjbC6g+wAvBtSSp7JYxxSLYS7Q7daNubzr17EZmQRrb6ZhKe38G1yelntZ
-	VgYwnoM7UA==
-DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/simple;
-	s=qftdzk2dqsatjnlrq4r5brjbihpfcrsh; d=amazonses.com; t=1792483966;	
- =?utf-8?q?h=3DFrom=3ATo=3ASubject=3AMIME-Version=3AContent-Type=3AMessage-I?=
- =?utf-8?q?D=3ADate=3AList-Unsubscribe=3AList-Unsubscribe-Post=3AFeedback-ID?=
- =?utf-8?q?=3B?=	bh=+63M1QmImgVRHiTptG5SS1eiEPX4DgfBR5XQWSUABlw=;
-	b=Rpq25GSWrcjznsCFCYEmOnrGvV31uwC2ii9NVDlN/n11+Yl5mY6cYwaJtXYQOPWx
-	OB6eFJpLLa3X9o4khPXxPL89s7i3cag1xSxSNWhARaIOOISqv3ETWhSctPs9KcyAKks
-	UaFzbiC18dY22I3vcn8eiEi9so7mevph/MoK6Q44=
 From: Immoscout24 <noreply@notification.immoscout24.ch>
-To: roberto.suscriptions@gmail.com
 Subject: 2 matches for 'Lausanne7k - 1.25M - 4.5rooms'
-MIME-Version: 1.0
-Content-Type: multipart/alternative; 
-	boundary="----=_Part_4667_1993449338.1792483965842"
-Message-ID: <010701a1585ebb92-4b1bf2a9-04de-4560-a4d0-619c907d4da4-000000@eu-central-1.amazonses.com>
 Date: Tue, 20 Oct 2026 08:12:45 +0000
-List-Unsubscribe: =?utf-8?q?=3Cmailto=3Aunsubscribe-010701a1585ebb92-4b1bf2a?=
- =?utf-8?q?9-04de-4560-a4d0-619c907d4da4-000000=40eu-central-1=2Eamazonses?=
- =?utf-8?q?=2Ecom=3Fsubject=3Dhttps=3A//o=2Eeu-central-1=2Euser-subscription?=
- =?utf-8?q?=2Ecom/oc/92387532-13bc-4bb5-9c2f-579aa40fa029/a350848a-a439-48cf?=
- =?utf-8?q?-a0ae-dd24c41856d3/010701a1585ebb92-4b1bf2a9-04de-4560-a4d0-619c9?=
- =?utf-8?q?07d4da4-000000=3E=2C_=3Chttps=3A//o=2Eeu-central-1=2Euser-subscri?=
- =?utf-8?q?ption=2Ecom/oc/92387532-13bc-4bb5-9c2f-579aa40fa029/a350848a-a439?=
- =?utf-8?q?-48cf-a0ae-dd24c41856d3/010701a1585ebb92-4b1bf2a9-04de-4560-a4d0-?=
- =?utf-8?q?619c907d4da4-000000=3E?=
-List-Unsubscribe-Post: List-Unsubscribe=One-Click
-Feedback-ID:
- ::1.eu-central-1.KLLGL/TrECq0YkK3dprZRy6doM/xpcFed0gvkUiIzOI=:AmazonSES
-X-SES-Outgoing: 2026.10.20-206.55.159.218
+Message-ID: 
+ <010701a1585ebb92-4b1bf2a9-04de-4560-a4d0-619c907d4da4-000000@eu-central-1.amazonses.com>
+MIME-Version: 1.0
+To: subscriber@example.com
+Content-Type: multipart/alternative;
+	boundary="----=_Part_4667_1993449338.1792483965842"
 
 ------=_Part_4667_1993449338.1792483965842
 Content-Type: text/plain; charset=UTF-8
@@ -110,8 +18,8 @@ Lausanne7k - 1.25M - 4.5rooms
 
 
 https://www.immoscout24.ch/buy/4003567023?utm_source=3Dcrm&utm_medium=3Dema=
-il&utm_term=3Dlisting&utm_content=3D557cdc01-12ad-4489-bdfb-f91b828eaa53&su=
-bscriptionId=3D557cdc01-12ad-4489-bdfb-f91b828eaa53&utm_campaign=3D(BR_is24=
+il&utm_term=3Dlisting&utm_content=3D00000000-0000-4000-8000-343e3c3037dd&su=
+bscriptionId=3D00000000-0000-4000-8000-343e3c3037dd&utm_campaign=3D(BR_is24=
 )(CG_se-al)(N_al-notif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)(X_1)
 Grand-Rue, 1302 Vufflens-la-Ville
 112 m2
@@ -120,8 +28,8 @@ CHF 850,000.=E2=80=93
 
 
 https://www.immoscout24.ch/buy/4003567001?utm_source=3Dcrm&utm_medium=3Dema=
-il&utm_term=3Dlisting&utm_content=3D557cdc01-12ad-4489-bdfb-f91b828eaa53&su=
-bscriptionId=3D557cdc01-12ad-4489-bdfb-f91b828eaa53&utm_campaign=3D(BR_is24=
+il&utm_term=3Dlisting&utm_content=3D00000000-0000-4000-8000-343e3c3037dd&su=
+bscriptionId=3D00000000-0000-4000-8000-343e3c3037dd&utm_campaign=3D(BR_is24=
 )(CG_se-al)(N_al-notif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)(X_2)
 1041 Poliez-Pittet
 121 m2
@@ -149,15 +57,12 @@ _medium=3Deml-sns&utm_campaign=3Dl-en!cy-ch!s-hom!m1-eml!m2-sns!md-ow!m-co!=
 z1-buy!z2-ppa
 
 Delete search alert
-https://www.immoscout24.ch/search-alerts/557cdc01-12ad-4489-bdfb-f91b828eaa=
-53/cancel?searchInquiryId=3D557cdc01-12ad-4489-bdfb-f91b828eaa53&searchInqu=
-iryName=3DLausanne7k+-+1.25M+-+4.5rooms&email_token=3DeyJhbGciOiJIUzI1NiIsI=
-nR5cCI6IkpXVCJ9.eyJyZWNpcGllbnQiOiJyb2JlcnRvLnN1c2NyaXB0aW9uc0BnbWFpbC5jb20=
-iLCJyZXF1aXJlTG9naW4iOmZhbHNlLCJpYXQiOjE3OTI0ODM5NjUsImV4cCI6MTgwMDI1OTk2NX=
-0.fWePtK_Qzbirs8M_W6REQBkFVDki3Y95YcnFa876vmM&utm_source=3Dcrm&utm_medium=
-=3Demail&utm_term=3Ddel&subscription=3D557cdc01-12ad-4489-bdfb-f91b828eaa53=
-&utm_campaign=3D(BR_is24)(CG_se-al)(N_al-notif)(C_ema-tra)(L_ch-en)(G_tra)(=
-U_cs)(D_web)(E_5m)
+https://www.immoscout24.ch/search-alerts/00000000-0000-4000-8000-343e3c3037=
+dd/cancel?searchInquiryId=3D00000000-0000-4000-8000-343e3c3037dd&searchInqu=
+iryName=3DLausanne7k+-+1.25M+-+4.5rooms&email_token=3Dredacted&utm_source=
+=3Dcrm&utm_medium=3Demail&utm_term=3Ddel&subscription=3D00000000-0000-4000-=
+8000-343e3c3037dd&utm_campaign=3D(BR_is24)(CG_se-al)(N_al-notif)(C_ema-tra)=
+(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)
 
 
 Unsubscribe: https://www.immoscout24.ch/search-alerts/unsubscribe?sesTrack=
@@ -245,8 +150,8 @@ tion:none;-ms-interpolation-mode:bicubic; }
     font-style: normal;
     font-weight: 400;
     src: local('Open Sans Regular'), local('OpenSans-Regular'), url(https:/=
-/fonts.gstatic.com/s/opensans/v15/mem8YaGs126MiZpBA-UFW50bf8pkAp6a.woff2) f=
-ormat('woff2');
+/fonts.gstatic.com/s/opensans/v15/redacted-7a3d7285d643005e.woff2) format('=
+woff2');
     unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U=
 +20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
     }
@@ -256,8 +161,8 @@ ormat('woff2');
     font-style: normal;
     font-weight: 400;
     src: local('Open Sans Regular'), local('OpenSans-Regular'), url(https:/=
-/fonts.gstatic.com/s/opensans/v15/mem8YaGs126MiZpBA-UFVZ0bf8pkAg.woff2) for=
-mat('woff2');
+/fonts.gstatic.com/s/opensans/v15/redacted-000a9181e9256f23.woff2) format('=
+woff2');
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U=
 +02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212,=
  U+2215, U+FEFF, U+FFFD;
@@ -268,8 +173,8 @@ mat('woff2');
     font-style: normal;
     font-weight: 700;
     src: local('Open Sans Bold'), local('OpenSans-Bold'), url(https://fonts=
-.gstatic.com/s/opensans/v15/mem5YaGs126MiZpBA-UN7rgOXOhpKKSTj5PW.woff2) for=
-mat('woff2');
+.gstatic.com/s/opensans/v15/redacted-4d0f7ad9e57d90d8.woff2) format('woff2'=
+);
     unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U=
 +20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
     }
@@ -279,8 +184,8 @@ mat('woff2');
     font-style: normal;
     font-weight: 700;
     src: local('Open Sans Bold'), local('OpenSans-Bold'), url(https://fonts=
-.gstatic.com/s/opensans/v15/mem5YaGs126MiZpBA-UN7rgOUuhpKKSTjw.woff2) forma=
-t('woff2');
+.gstatic.com/s/opensans/v15/redacted-927a75cf849542da.woff2) format('woff2'=
+);
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U=
 +02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212,=
  U+2215, U+FEFF, U+FFFD;
@@ -613,14 +518,13 @@ ntation" style=3D"vertical-align:top;" width=3D"100%">
 px;line-height:20px;text-align:left;color:#000000;"><a href=3D"https://trac=
 king.notification.immoscout24.ch/CL0/https:%2F%2Fwww.immoscout24.ch%2Fen%2F=
 %3Futm_source=3Dcrm%26utm_medium=3Demail%26utm_term=3Dlogo%26subscription=
-=3D557cdc01-12ad-4489-bdfb-f91b828eaa53%26utm_campaign=3D(BR_is24)(CG_se-al=
-)(N_al-notif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)/1/010701a1585eb=
-b92-4b1bf2a9-04de-4560-a4d0-619c907d4da4-000000/yWzMphGm1c5WTKbtfNJGPJRkMXT=
-J34drZykjx0B1KZE=3D258" target=3D"_blank">
+=3D00000000-0000-4000-8000-343e3c3037dd%26utm_campaign=3D(BR_is24)(CG_se-al=
+)(N_al-notif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)/1/redacted" tar=
+get=3D"_blank">
         <picture>
-            <img src=3D"https://d3pmbwb16p11n6.cloudfront.net/logo-is24-des=
-ktop-horizontal.png" alt=3D"immoscout24.ch" width=3D"200" style=3D"max-widt=
-h: 100%; object-fit: cover;">
+            <img src=3D"https://d3pmbwb16p11n6.cloudfront.net/redacted-6695=
+1894495b3ad3.png" alt=3D"immoscout24.ch" width=3D"200" style=3D"max-width: =
+100%; object-fit: cover;">
         </picture>
     </a></div>
    =20
@@ -747,17 +651,16 @@ ntation" style=3D"vertical-align:top;" width=3D"100%">
           <td style=3D"width:280px;" class=3D"full-width-mobile">
                 <a href=3D"https://tracking.notification.immoscout24.ch/CL0=
 /https:%2F%2Fwww.immoscout24.ch%2Fbuy%2F4003567023%3Futm_source=3Dcrm%26utm=
-_medium=3Demail%26utm_term=3Dlisting%26utm_content=3D557cdc01-12ad-4489-bdf=
-b-f91b828eaa53%26subscriptionId=3D557cdc01-12ad-4489-bdfb-f91b828eaa53%26ut=
+_medium=3Demail%26utm_term=3Dlisting%26utm_content=3D00000000-0000-4000-800=
+0-343e3c3037dd%26subscriptionId=3D00000000-0000-4000-8000-343e3c3037dd%26ut=
 m_campaign=3D(BR_is24)(CG_se-al)(N_al-notif)(C_ema-tra)(L_ch-en)(G_tra)(U_c=
-s)(D_web)(E_5m)(X_1)/1/010701a1585ebb92-4b1bf2a9-04de-4560-a4d0-619c907d4da=
-4-000000/dyaAip4kqS1FFgWG-N4BrQhIfl0vcNCUCxjRJyVg3Ew=3D258" universal=3D"tr=
-ue" target=3D"_blank" aria-label=3D"Contact the advertiser">
+s)(D_web)(E_5m)(X_1)/1/redacted" universal=3D"true" target=3D"_blank" aria-=
+label=3D"Contact the advertiser">
                     <img height=3D"auto" src=3D"https://cdn.immoscout24.ch/=
-f_auto/t_mail_notification_thumb/listings/v2/h228306/4003567023/image/6c0fe=
-cbe52e975cc21a0996982446019.jpg" style=3D"max-width: 100%; object-fit: cove=
-r; border: 0; border-radius: 5px; display: block; outline: none; text-decor=
-ation: none; height: auto; width: 100%;" width=3D"280">
+f_auto/t_mail_notification_thumb/listings/v2/h228306/4003567023/image/redac=
+ted-befdf75c5073632f.jpg" style=3D"max-width: 100%; object-fit: cover; bord=
+er: 0; border-radius: 5px; display: block; outline: none; text-decoration: =
+none; height: auto; width: 100%;" width=3D"280">
                 </a>
             </td>
         </tbody>
@@ -818,12 +721,11 @@ px;font-weight:bold;line-height:20px;text-align:left;color:#000000;">
 px;line-height:20px;text-align:left;color:#000000;"><a href=3D"https://trac=
 king.notification.immoscout24.ch/CL0/https:%2F%2Fwww.immoscout24.ch%2Fbuy%2=
 F4003567023%3Futm_source=3Dcrm%26utm_medium=3Demail%26utm_term=3Dlisting%26=
-utm_content=3D557cdc01-12ad-4489-bdfb-f91b828eaa53%26subscriptionId=3D557cd=
-c01-12ad-4489-bdfb-f91b828eaa53%26utm_campaign=3D(BR_is24)(CG_se-al)(N_al-n=
-otif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)(X_1)/2/010701a1585ebb92=
--4b1bf2a9-04de-4560-a4d0-619c907d4da4-000000/oDdGoxTbszJnKYA19lIKMERRNRk7JA=
-exEGvzfx4Dlvw=3D258" universal=3D"true" aria-label=3D"Contact the advertise=
-r" style=3D"color: #000000; text-decoration: none">
+utm_content=3D00000000-0000-4000-8000-343e3c3037dd%26subscriptionId=3D00000=
+000-0000-4000-8000-343e3c3037dd%26utm_campaign=3D(BR_is24)(CG_se-al)(N_al-n=
+otif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)(X_1)/1/redacted" univer=
+sal=3D"true" aria-label=3D"Contact the advertiser" style=3D"color: #000000;=
+ text-decoration: none">
     Grand-Rue<br>
     1302 Vufflens-la-Ville
 </a></div>
@@ -860,13 +762,12 @@ px;line-height:20px;text-align:left;color:#000000;">    4.5 rooms</div>
 px;line-height:20px;text-align:left;color:#2267E8;"><a href=3D"https://trac=
 king.notification.immoscout24.ch/CL0/https:%2F%2Fwww.immoscout24.ch%2Fbuy%2=
 F4003567023%3Futm_source=3Dcrm%26utm_medium=3Demail%26utm_term=3Dlisting%26=
-utm_content=3D557cdc01-12ad-4489-bdfb-f91b828eaa53%26subscriptionId=3D557cd=
-c01-12ad-4489-bdfb-f91b828eaa53%26utm_campaign=3D(BR_is24)(CG_se-al)(N_al-n=
-otif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)(X_1)/3/010701a1585ebb92=
--4b1bf2a9-04de-4560-a4d0-619c907d4da4-000000/sI_yPmu_6VLAJXe1jCmDFM-K37KZ-l=
-iKi91M6wkNeD8=3D258" universal=3D"true" aria-label=3D"Contact the advertise=
-r" class=3D"link-nostyle" style=3D"color: inherit; text-decoration: none;">=
-Contact the advertiser</a></div>
+utm_content=3D00000000-0000-4000-8000-343e3c3037dd%26subscriptionId=3D00000=
+000-0000-4000-8000-343e3c3037dd%26utm_campaign=3D(BR_is24)(CG_se-al)(N_al-n=
+otif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)(X_1)/1/redacted" univer=
+sal=3D"true" aria-label=3D"Contact the advertiser" class=3D"link-nostyle" s=
+tyle=3D"color: inherit; text-decoration: none;">Contact the advertiser</a><=
+/div>
    =20
                 </td>
               </tr>
@@ -926,17 +827,16 @@ ntation" style=3D"vertical-align:top;" width=3D"100%">
           <td style=3D"width:280px;" class=3D"full-width-mobile">
                 <a href=3D"https://tracking.notification.immoscout24.ch/CL0=
 /https:%2F%2Fwww.immoscout24.ch%2Fbuy%2F4003567001%3Futm_source=3Dcrm%26utm=
-_medium=3Demail%26utm_term=3Dlisting%26utm_content=3D557cdc01-12ad-4489-bdf=
-b-f91b828eaa53%26subscriptionId=3D557cdc01-12ad-4489-bdfb-f91b828eaa53%26ut=
+_medium=3Demail%26utm_term=3Dlisting%26utm_content=3D00000000-0000-4000-800=
+0-343e3c3037dd%26subscriptionId=3D00000000-0000-4000-8000-343e3c3037dd%26ut=
 m_campaign=3D(BR_is24)(CG_se-al)(N_al-notif)(C_ema-tra)(L_ch-en)(G_tra)(U_c=
-s)(D_web)(E_5m)(X_2)/1/010701a1585ebb92-4b1bf2a9-04de-4560-a4d0-619c907d4da=
-4-000000/zJh_zVlVVWiauXUHVzugSHUwLoZXwKjtiJtFuLZg1Bg=3D258" universal=3D"tr=
-ue" target=3D"_blank" aria-label=3D"Contact the advertiser">
+s)(D_web)(E_5m)(X_2)/1/redacted" universal=3D"true" target=3D"_blank" aria-=
+label=3D"Contact the advertiser">
                     <img height=3D"auto" src=3D"https://cdn.immoscout24.ch/=
-f_auto/t_mail_notification_thumb/listings/v2/a069/4003567001/image/5f996931=
-d71ff3e3486876e161dc0910.jpg" style=3D"max-width: 100%; object-fit: cover; =
-border: 0; border-radius: 5px; display: block; outline: none; text-decorati=
-on: none; height: auto; width: 100%;" width=3D"280">
+f_auto/t_mail_notification_thumb/listings/v2/a069/4003567001/image/redacted=
+-c6112262481c044d.jpg" style=3D"max-width: 100%; object-fit: cover; border:=
+ 0; border-radius: 5px; display: block; outline: none; text-decoration: non=
+e; height: auto; width: 100%;" width=3D"280">
                 </a>
             </td>
         </tbody>
@@ -997,12 +897,11 @@ px;font-weight:bold;line-height:20px;text-align:left;color:#000000;">
 px;line-height:20px;text-align:left;color:#000000;"><a href=3D"https://trac=
 king.notification.immoscout24.ch/CL0/https:%2F%2Fwww.immoscout24.ch%2Fbuy%2=
 F4003567001%3Futm_source=3Dcrm%26utm_medium=3Demail%26utm_term=3Dlisting%26=
-utm_content=3D557cdc01-12ad-4489-bdfb-f91b828eaa53%26subscriptionId=3D557cd=
-c01-12ad-4489-bdfb-f91b828eaa53%26utm_campaign=3D(BR_is24)(CG_se-al)(N_al-n=
-otif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)(X_2)/2/010701a1585ebb92=
--4b1bf2a9-04de-4560-a4d0-619c907d4da4-000000/GMyjcH1rYGyhr3A9btk6y0C4QV_eaJ=
-_VX_DW8ST1TfY=3D258" universal=3D"true" aria-label=3D"Contact the advertise=
-r" style=3D"color: #000000; text-decoration: none">
+utm_content=3D00000000-0000-4000-8000-343e3c3037dd%26subscriptionId=3D00000=
+000-0000-4000-8000-343e3c3037dd%26utm_campaign=3D(BR_is24)(CG_se-al)(N_al-n=
+otif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)(X_2)/1/redacted" univer=
+sal=3D"true" aria-label=3D"Contact the advertiser" style=3D"color: #000000;=
+ text-decoration: none">
    =20
     1041 Poliez-Pittet
 </a></div>
@@ -1039,13 +938,12 @@ px;line-height:20px;text-align:left;color:#000000;">    4.5 rooms</div>
 px;line-height:20px;text-align:left;color:#2267E8;"><a href=3D"https://trac=
 king.notification.immoscout24.ch/CL0/https:%2F%2Fwww.immoscout24.ch%2Fbuy%2=
 F4003567001%3Futm_source=3Dcrm%26utm_medium=3Demail%26utm_term=3Dlisting%26=
-utm_content=3D557cdc01-12ad-4489-bdfb-f91b828eaa53%26subscriptionId=3D557cd=
-c01-12ad-4489-bdfb-f91b828eaa53%26utm_campaign=3D(BR_is24)(CG_se-al)(N_al-n=
-otif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)(X_2)/3/010701a1585ebb92=
--4b1bf2a9-04de-4560-a4d0-619c907d4da4-000000/yAkpolgvetIH7m5dbmTcgGvYuS-hQT=
-9i-3o6Mzh6ft0=3D258" universal=3D"true" aria-label=3D"Contact the advertise=
-r" class=3D"link-nostyle" style=3D"color: inherit; text-decoration: none;">=
-Contact the advertiser</a></div>
+utm_content=3D00000000-0000-4000-8000-343e3c3037dd%26subscriptionId=3D00000=
+000-0000-4000-8000-343e3c3037dd%26utm_campaign=3D(BR_is24)(CG_se-al)(N_al-n=
+otif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)(X_2)/1/redacted" univer=
+sal=3D"true" aria-label=3D"Contact the advertiser" class=3D"link-nostyle" s=
+tyle=3D"color: inherit; text-decoration: none;">Contact the advertiser</a><=
+/div>
    =20
                 </td>
               </tr>
@@ -1220,8 +1118,7 @@ break:break-word;">
       <table cellpadding=3D"0" cellspacing=3D"0" width=3D"100%" border=3D"0=
 " style=3D"color:#000000;font-family:'Open Sans', Arial, sans-serif;font-si=
 ze:16px;line-height:20px;table-layout:auto;width:100%;border:none;">
-            <tr width=3D"100%" style=3D"font-size: 16px; line-height: 24px"=
->
+            <tr width=3D"100%" style=3D"font-size: 16px; line-height: 24px">
               <td width=3D"25%" align=3D"left" style=3D"font-weight: lighte=
 r; padding-bottom: 8px">Rooms:</td>
               <td width=3D"2%" align=3D"left" style=3D"padding-bottom: 8px"=
@@ -1229,8 +1126,7 @@ r; padding-bottom: 8px">Rooms:</td>
               <td width=3D"73%" align=3D"left" style=3D"padding-bottom: 8px=
 ">min 4.5</td>
             </tr>
-            <tr width=3D"100%" style=3D"font-size: 16px; line-height: 24px"=
->
+            <tr width=3D"100%" style=3D"font-size: 16px; line-height: 24px">
               <td width=3D"25%" align=3D"left" style=3D"font-weight: lighte=
 r; padding-bottom: 8px">Price:</td>
               <td width=3D"2%" align=3D"left" style=3D"padding-bottom: 8px"=
@@ -1238,8 +1134,7 @@ r; padding-bottom: 8px">Price:</td>
               <td width=3D"73%" align=3D"left" style=3D"padding-bottom: 8px=
 ">min CHF 200,000.=E2=80=93, max CHF 1,250,000.=E2=80=93</td>
             </tr>
-            <tr width=3D"100%" style=3D"font-size: 16px; line-height: 24px"=
->
+            <tr width=3D"100%" style=3D"font-size: 16px; line-height: 24px">
               <td width=3D"25%" align=3D"left" style=3D"font-weight: lighte=
 r; padding-bottom: 8px">Radius:</td>
               <td width=3D"2%" align=3D"left" style=3D"padding-bottom: 8px"=
@@ -1315,15 +1210,14 @@ ntation" style=3D"border-collapse:separate;line-height:100%;">
 style=3D"border:none;border-radius:5px;cursor:auto;mso-padding-alt:10px 25p=
 x;background:#00FFD0;" valign=3D"middle">
               <a href=3D"https://tracking.notification.immoscout24.ch/CL0/h=
-ttps:%2F%2Fwww.immoscout24.ch%2Fen%2Freal-estate%2Fbuy%2Fregion-lausanne-re=
-gion%3Fr=3D7000%26nrf=3D4.5%26o=3DdateCreated-desc%26pf=3D200000%26pt=3D125=
-0000%26utm_medium=3Demail%26utm_source=3Dcrm%26utm_campaign=3D(CG_ema)(N_al=
--notif)(C_ema-cyc)(L_ch-en)(G_lea)(U_cn)(D_web)/1/010701a1585ebb92-4b1bf2a9=
--04de-4560-a4d0-619c907d4da4-000000/LzVB2GeBKfCk1UeSkyIgyPdMunGFeG1vtoBQLLu=
-POP8=3D258" style=3D"display:inline-block;background:#00FFD0;color:#333333;=
-font-family:'Open Sans', Arial, sans-serif;font-size:16px;font-weight:600;l=
-ine-height:20px;margin:0;text-decoration:none;text-transform:none;padding:1=
-0px 25px;mso-padding-alt:0px;border-radius:5px;" target=3D"_blank">
+ttps:%2F%2Fwww.immoscout24.ch%2Fen%2Freal-estate%2Fbuy%redacted-59a36b8236d=
+175d4%3Fr=3D7000%26nrf=3D4.5%26o=3DdateCreated-desc%26pf=3D200000%26pt=3D12=
+50000%26utm_medium=3Demail%26utm_source=3Dcrm%26utm_campaign=3D(CG_ema)(N_a=
+l-notif)(C_ema-cyc)(L_ch-en)(G_lea)(U_cn)(D_web)/1/redacted" style=3D"displ=
+ay:inline-block;background:#00FFD0;color:#333333;font-family:'Open Sans', A=
+rial, sans-serif;font-size:16px;font-weight:600;line-height:20px;margin:0;t=
+ext-decoration:none;text-transform:none;padding:10px 25px;mso-padding-alt:0=
+px;border-radius:5px;" target=3D"_blank">
                 View all matching listings
               </a>
             </td>
@@ -1402,19 +1296,16 @@ style=3D"border:2px solid #333333;border-radius:5px;cursor:auto;mso-padding=
 -alt:10px 25px;background:#FFFFFF;" valign=3D"middle">
               <a href=3D"https://tracking.notification.immoscout24.ch/CL0/h=
 ttps:%2F%2Fwww.immoscout24.ch%2Fsearch-alerts%2Fmanage%3FsearchInquiryId=3D=
-557cdc01-12ad-4489-bdfb-f91b828eaa53%26searchInquiryName=3DLausanne7k%2B-%2=
-B1.25M%2B-%2B4.5rooms%26email_token=3DeyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.=
-eyJyZWNpcGllbnQiOiJyb2JlcnRvLnN1c2NyaXB0aW9uc0BnbWFpbC5jb20iLCJyZXF1aXJlTG9=
-naW4iOmZhbHNlLCJpYXQiOjE3OTI0ODM5NjUsImV4cCI6MTgwMDI1OTk2NX0.fWePtK_Qzbirs8=
-M_W6REQBkFVDki3Y95YcnFa876vmM%26utm_medium=3Demail%26utm_source=3Dcrm%26utm=
-_campaign=3D(CG_ema)(N_al-notif)(C_ema-cyc)(L_ch-en)(G_sa)(U_cn)(D_web)(BR_=
-is24)(CG_se-al)(N_al-notif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)/1=
-/010701a1585ebb92-4b1bf2a9-04de-4560-a4d0-619c907d4da4-000000/TIzgHZQrrY1A3=
-kX-9yAsrctidZ5d0_EGb6RLLAi2Gpk=3D258" style=3D"display:inline-block;backgro=
-und:#FFFFFF;color:#333333;font-family:'Open Sans', Arial, sans-serif;font-s=
-ize:16px;font-weight:600;line-height:20px;margin:0;text-decoration:none;tex=
-t-transform:none;padding:10px 25px;mso-padding-alt:0px;border-radius:5px;" =
-target=3D"_blank">
+00000000-0000-4000-8000-343e3c3037dd%26searchInquiryName=3DLausanne7k%2B-%2=
+B1.25M%2B-%2B4.5rooms%26email_token=3Dredacted-d328d517e09060d1.redacted-07=
+ec5b6c810d8af4.redacted-972a0926fbf4cfc5%26utm_medium=3Demail%26utm_source=
+=3Dcrm%26utm_campaign=3D(CG_ema)(N_al-notif)(C_ema-cyc)(L_ch-en)(G_sa)(U_cn=
+)(D_web)(BR_is24)(CG_se-al)(N_al-notif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_=
+web)(E_5m)/1/redacted" style=3D"display:inline-block;background:#FFFFFF;col=
+or:#333333;font-family:'Open Sans', Arial, sans-serif;font-size:16px;font-w=
+eight:600;line-height:20px;margin:0;text-decoration:none;text-transform:non=
+e;padding:10px 25px;mso-padding-alt:0px;border-radius:5px;" target=3D"_blan=
+k">
                 Edit search alert
               </a>
             </td>
@@ -1492,20 +1383,17 @@ ntation" style=3D"border-collapse:separate;line-height:100%;">
 style=3D"border:none;border-radius:5px;cursor:auto;mso-padding-alt:10px 25p=
 x;background:#FFFFFF;" valign=3D"middle">
               <a href=3D"https://tracking.notification.immoscout24.ch/CL0/h=
-ttps:%2F%2Fwww.immoscout24.ch%2Fsearch-alerts%2F557cdc01-12ad-4489-bdfb-f91=
-b828eaa53%2Fcancel%3FsearchInquiryId=3D557cdc01-12ad-4489-bdfb-f91b828eaa53=
+ttps:%2F%2Fwww.immoscout24.ch%2Fsearch-alerts%2F00000000-0000-4000-8000-343=
+e3c3037dd%2Fcancel%3FsearchInquiryId=3D00000000-0000-4000-8000-343e3c3037dd=
 %26searchInquiryName=3DLausanne7k%2B-%2B1.25M%2B-%2B4.5rooms%26email_token=
-=3DeyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZWNpcGllbnQiOiJyb2JlcnRvLnN1c2N=
-yaXB0aW9uc0BnbWFpbC5jb20iLCJyZXF1aXJlTG9naW4iOmZhbHNlLCJpYXQiOjE3OTI0ODM5Nj=
-UsImV4cCI6MTgwMDI1OTk2NX0.fWePtK_Qzbirs8M_W6REQBkFVDki3Y95YcnFa876vmM%26utm=
-_source=3Dcrm%26utm_medium=3Demail%26utm_term=3Ddel%26subscription=3D557cdc=
-01-12ad-4489-bdfb-f91b828eaa53%26utm_campaign=3D(BR_is24)(CG_se-al)(N_al-no=
-tif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)/1/010701a1585ebb92-4b1bf=
-2a9-04de-4560-a4d0-619c907d4da4-000000/a5oO1s3sVlH5c_7WoT2s_wu5VxrtWihojE9o=
-JJ1myLk=3D258" style=3D"display:inline-block;background:#FFFFFF;color:#2267=
-E8;font-family:'Open Sans', Arial, sans-serif;font-size:12px;font-weight:no=
-rmal;line-height:20px;margin:0;text-decoration:none;text-transform:none;pad=
-ding:10px 25px;mso-padding-alt:0px;border-radius:5px;" target=3D"_blank">
+=3Dredacted-d328d517e09060d1.redacted-07ec5b6c810d8af4.redacted-972a0926fbf=
+4cfc5%26utm_source=3Dcrm%26utm_medium=3Demail%26utm_term=3Ddel%26subscripti=
+on=3D00000000-0000-4000-8000-343e3c3037dd%26utm_campaign=3D(BR_is24)(CG_se-=
+al)(N_al-notif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)/1/redacted" s=
+tyle=3D"display:inline-block;background:#FFFFFF;color:#2267E8;font-family:'=
+Open Sans', Arial, sans-serif;font-size:12px;font-weight:normal;line-height=
+:20px;margin:0;text-decoration:none;text-transform:none;padding:10px 25px;m=
+so-padding-alt:0px;border-radius:5px;" target=3D"_blank">
                 Delete search alert
               </a>
             </td>
@@ -1677,11 +1565,9 @@ px;line-height:20px;text-align:left;color:#2267E8;"><a href=3D"https://trac=
 king.notification.immoscout24.ch/CL0/https:%2F%2Fwww.immoscout24.ch%2Fc%2Fe=
 n%2Flp%2Fmunicipality-guide%3Flang=3Den%26offerType=3DBuy%26ao=3D1041%26com=
 mune=3D5471%26utm_source=3Dhom%26utm_medium=3Deml-sns%26utm_campaign=3Dl-en=
-!cy-ch!s-hom!m1-eml!m2-sns!md-ow!m-co!z1-ubs/1/010701a1585ebb92-4b1bf2a9-04=
-de-4560-a4d0-619c907d4da4-000000/v5GWNUi_Nv2oWhwKz_L7H9p3WKCzTr7ibps0w8nink=
-0=3D258" class=3D"link-nostyle" aria-label=3D"Order free of charge now" sty=
-le=3D"color: inherit; text-decoration: none;">Order free of charge now</a><=
-/div>
+!cy-ch!s-hom!m1-eml!m2-sns!md-ow!m-co!z1-ubs/1/redacted" class=3D"link-nost=
+yle" aria-label=3D"Order free of charge now" style=3D"color: inherit; text-=
+decoration: none;">Order free of charge now</a></div>
    =20
                 </td>
               </tr>
@@ -1811,14 +1697,13 @@ ntation" style=3D"vertical-align:top;" width=3D"100%">
 px;line-height:20px;text-align:left;color:#000000;"><a href=3D"https://trac=
 king.notification.immoscout24.ch/CL0/https:%2F%2Fwww.immoscout24.ch%2Fen%2F=
 %3Futm_source=3Dcrm%26utm_medium=3Demail%26utm_term=3Dlogo%26subscription=
-=3D557cdc01-12ad-4489-bdfb-f91b828eaa53%26utm_campaign=3D(BR_is24)(CG_se-al=
-)(N_al-notif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)/2/010701a1585eb=
-b92-4b1bf2a9-04de-4560-a4d0-619c907d4da4-000000/h1bka8IwYbAAWUey7GNG6DGVjD-=
-Ceke3FqkpHYaowZE=3D258" target=3D"_blank">
+=3D00000000-0000-4000-8000-343e3c3037dd%26utm_campaign=3D(BR_is24)(CG_se-al=
+)(N_al-notif)(C_ema-tra)(L_ch-en)(G_tra)(U_cs)(D_web)(E_5m)/1/redacted" tar=
+get=3D"_blank">
         <picture>
-            <img src=3D"https://d3pmbwb16p11n6.cloudfront.net/logo-is24-des=
-ktop-horizontal.png" alt=3D"immoscout24.ch" width=3D"170" style=3D"max-widt=
-h: 100%; object-fit: cover;">
+            <img src=3D"https://d3pmbwb16p11n6.cloudfront.net/redacted-6695=
+1894495b3ad3.png" alt=3D"immoscout24.ch" width=3D"170" style=3D"max-width: =
+100%; object-fit: cover;">
         </picture>
     </a></div>
    =20
@@ -1889,9 +1774,7 @@ ntation" style=3D"vertical-align:top;" width=3D"100%">
       <div style=3D"font-family:'Open Sans', Arial, sans-serif;font-size:14=
 px;line-height:20px;text-align:left;color:#595959;"><a href=3D"https://trac=
 king.notification.immoscout24.ch/CL0/https:%2F%2Fwww.immoscout24.ch%2Fsearc=
-h-alerts%2Funsubscribe%3FsesTrack=3Dunsubscribe/1/010701a1585ebb92-4b1bf2a9=
--04de-4560-a4d0-619c907d4da4-000000/PiqFQ6mWJE35P9miU31UhVEqGn0zTOo7XhUldyQ=
-j1Tc=3D258" class=3D"link">
+h-alerts%2Funsubscribe%3FsesTrack=3Dunsubscribe/1/redacted" class=3D"link">
                 Unsubscribe
             </a></div>
    =20
@@ -1927,10 +1810,9 @@ j1Tc=3D258" class=3D"link">
    =20
       </div>
    =20
-  <img alt=3D"" src=3D"https://tracking.notification.immoscout24.ch/CI0/010=
-701a1585ebb92-4b1bf2a9-04de-4560-a4d0-619c907d4da4-000000/f1qwyM4wF36YzXekW=
-XOWUHLfa6SrM7BsVeeCBQaZdKI=3D258" style=3D"display: none; width: 1px; heigh=
-t: 1px;">
+  <img alt=3D"" src=3D"https://tracking.notification.immoscout24.ch/CI0/red=
+acted-de190b7768c375c4/redacted-7e8f38f1b55886e6=3D258" style=3D"display: n=
+one; width: 1px; height: 1px;">
 </body>
 </html>
  =20

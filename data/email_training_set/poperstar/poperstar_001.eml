@@ -1,98 +1,10 @@
-Delivered-To: roberto.suscriptions@gmail.com
-Received: by 2002:a2e:a605:0:b0:3ab:3511:4041 with SMTP id v5csp3126598ljp;
-        Tue, 20 Oct 2026 16:20:43 -0700 (PDT)
-X-Received: by 2002:a05:6870:810d:b0:4a7:5eb7:ab97 with SMTP id
- 586e51a60fabf-4a7dc1b27b1mr149885fac.32.1792538443098;        Tue, 20 Oct
- 2026 16:20:43 -0700 (PDT)
-ARC-Seal: i=1; a=rsa-sha256; t=1792538443; cv=none;
-        d=google.com; s=arc-20260327;
-        b=rV1k941z/hbZKzo6ze7RWGd9oBvfQkhySibrKaq3iKQOJG7yRNUK8dG3bHVeFsPeWb
-         y5Lrd/xVEg+FVr4FYujamQ6y3JMsDjs2HHzc9t22I9fZi1BF/qyyD7Czfgye79iOgFuI
-         F9QbIfkg1d5oUKspKjbYDiuJRottu3N/XnOOwAKg2DaRe/3qQzcb9I/HUDiNfqk00YDo
-         Q8EelPsxNSVXOa8ER+WHg0IrnQnGR4ggvsdXr3p6/8geXEFxcNpNSyCBZL6KMps/R8WT
-         X6OfMKV0Swn511xkNbuUhmmvmUo0Sju1PsCU46CtC4ac5jiNBSm+l5uGk5uHcHFM+es1
-         iU5A==
-ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com;
- s=arc-20260327;       
- h=mime-version:date:message-id:feedback-id:to:subject:from        
- :dkim-signature:dkim-signature;       
- bh=HZXehvOt9ksGOqtAT/h1UI3XJIsf/Oin817fNEpmWxQ=;       
- fh=GiaqfUe5KkBwjzvwFX01b41WrICtwgYrtiUhuGbKQcI=;       
- b=Vuyi9qg/ad8dEoQAGowYhWYPgeKP5Ff60oMZsBxVxdzqpNSMNOj0Qc7/zKIj3JHlUn        
- Wdg1V9ODsfWcF4XKB6l/v5bvgGa/JHF5LlhLmhI2YKXbR8zAbeya8EGbJiO5ccUdtojy        
- vL7Ac2I3cL4belLEVXTGWWpDCNEhTWi+wQ7B+uHXc7LX9RWTM5GISJY61CO57RsHztM6        
- eB60cgWIPtqN8ipfiXxjHaP2jAy5DF/hlEUCEYBRwOfCMCJzP4150lZMOTtlR9OrbYSg        
- R7oI/BSNZSIo6wE23VE7h85zVRkdS8d0hHB8sq4IPDhcGv7AO/pE7ZSCPFlrLhM2yCus        
- q3Tw==;        dara=google.com
-ARC-Authentication-Results: i=1; mx.google.com;       dkim=pass
- header.i=@mandrillapp.com header.s=mte1 header.b=hiAboFqJ;       dkim=pass
- header.i=@properstar.com header.s=mte1 header.b="sHElzA/W";       spf=pass
- (google.com: domain of =?utf-8?q?bounce-md=5F30621253=2E6ad7f74a=2Ev1-f809d?=
- =?utf-8?q?7677e99470ab7f1c77fd9e203d7=40mandrillapp=2Ecom?= designates
- 198.2.180.12 as permitted sender) =?utf-8?q?smtp=2Emailfrom=3Dbounce-md=5F3?=
- =?utf-8?q?0621253=2E6ad7f74a=2Ev1-f809d7677e99470ab7f1c77fd9e203d7=40mandri?=
- =?utf-8?q?llapp=2Ecom=3B?=       dmarc=pass (p=NONE sp=NONE dis=NONE)
- header.from=properstar.com
-Return-Path: =?utf-8?q?=3Cbounce-md=5F30621253=2E6ad7f74a=2Ev1-f809d7677e994?=
- =?utf-8?q?70ab7f1c77fd9e203d7=40mandrillapp=2Ecom=3E?=
-Received: from mail180-12.suw31.mandrillapp.com
- (mail180-12.suw31.mandrillapp.com. [198.2.180.12])        by mx.google.com
- with ESMTPS id 586e51a60fabf-4a7d62031f2si1243719fac.193.2026.10.20.16.20.42
-        for <roberto.suscriptions@gmail.com>        (version=TLS1_3
- cipher=TLS_AES_256_GCM_SHA384 bits=256/256);        Tue, 20 Oct 2026 16:20:43
- -0700 (PDT)
-Received-SPF: pass (google.com: domain of =?utf-8?q?bounce-md=5F30621253=2E6?=
- =?utf-8?q?ad7f74a=2Ev1-f809d7677e99470ab7f1c77fd9e203d7=40mandrillapp=2Ecom?=
- designates 198.2.180.12 as permitted sender) client-ip=198.2.180.12;
-Authentication-Results: mx.google.com;       dkim=pass
- header.i=@mandrillapp.com header.s=mte1 header.b=hiAboFqJ;       dkim=pass
- header.i=@properstar.com header.s=mte1 header.b="sHElzA/W";       spf=pass
- (google.com: domain of =?utf-8?q?bounce-md=5F30621253=2E6ad7f74a=2Ev1-f809d?=
- =?utf-8?q?7677e99470ab7f1c77fd9e203d7=40mandrillapp=2Ecom?= designates
- 198.2.180.12 as permitted sender) =?utf-8?q?smtp=2Emailfrom=3Dbounce-md=5F3?=
- =?utf-8?q?0621253=2E6ad7f74a=2Ev1-f809d7677e99470ab7f1c77fd9e203d7=40mandri?=
- =?utf-8?q?llapp=2Ecom=3B?=       dmarc=pass (p=NONE sp=NONE dis=NONE)
- header.from=properstar.com
-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=mandrillapp.com;
-	s=mte1; t=1792538442; x=1792808442;
-	bh=HZXehvOt9ksGOqtAT/h1UI3XJIsf/Oin817fNEpmWxQ=;
-	h=From:Subject:To:Feedback-ID:Message-Id:Date:MIME-Version:
-	 Content-Type:CC:Date:Subject:From;
-	b=hiAboFqJ+RQKEhFxJxZaYE2CtwflMckIvuRv3BrJI1nGenTDO9ycQTJXBWBPVQshX
-	 sLi2bmX7TxGLU6JGZtwurUz58hAxqSCbflxXPoEUEI+GhqD/j+s7N3PhzlNentRTJ/
-	 xd8J/DTe8F9vVZ0yhD5JToSOPK2u+WJxLCxz/nQXty/z1xuXn02TylZVuBECtrt84D
-	 TM7DMvl7Q1WtptfSyIU8s/n8SDBhLYACLwo1Bk/tjQp8MjYegrCvTG3jewmkAOUqcM
-	 Cn+PkwjM/ZqMyJwlbEXwUJrUvljddoCsXDY7ziqSbJ01OGrTkK+r7LVxdL4M2+h8ob
-	 BU8qwrnLdcltQ==
-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=properstar.com;
-	s=mte1; t=1792538442; x=1792798942; i=noreply@properstar.com;
-	bh=HZXehvOt9ksGOqtAT/h1UI3XJIsf/Oin817fNEpmWxQ=;
-	h=From:Subject:To:Feedback-ID:Message-Id:Date:MIME-Version:
-	 Content-Type:CC:Date:Subject:From;
-	b=sHElzA/WVZ2mj35Cu5qiXsGs9LeST8LCSgv90CehtaMMbb9iVd+jPmB3wFeaK45zl
-	 XOBajsJeaWszPwRRD4aVqa3/AgmtO823cu+WS7TDP+wBpxKMPCuyYhN6ET7OnWSRmH
-	 kY9AX5zXxEWEEbpf+gFtsFXootdORTZp7eNBZaHJSXp3v1MdPxLtqImuMcz2HUc0jC
-	 IU9PF1Jn+63GL5/FLEI3rfDnKE9xbc2h8xF+6ajIMDS8tI3KHeRuKLS1g4HvDZPY6f
-	 DCt01eJPoHHLNAeGc3gRDgq/HCn38qS++jEuIHp/pOyB8VW2V/DD8gA+6AK5LDRlBp
-	 M9ugjRxOmvyww==
-Received: from mta008-md-use2.delv.a.intuit.com (localhost [127.0.0.1])	by
- mail180-12.suw31.mandrillapp.com (Mailchimp) with ESMTP id 4j8T164mT0z6CQ8hv
-	for <roberto.suscriptions@gmail.com>; Tue, 20 Oct 2026 23:20:42 +0000 (UTC)
 From: Properstar <noreply@properstar.com>
 Subject: =?utf-8?Q?5=20alertes=20pour=20ta=20recherche=20"Lausanne"?=
-Received: from [51.137.8.19] by mandrillapp.com id
- f809d7677e99470ab7f1c77fd9e203d7; Tue, 20 Oct 2026 23:20:42 +0000
-To: roberto.suscriptions@gmail.com
-X-Native-Encoded: 1
-X-Report-Abuse: Please forward a copy of this message, including all headers,
- to abuse@mandrill.com. You can also report abuse here: =?utf-8?q?https=3A//?=
- =?utf-8?q?mandrillapp=2Ecom/contact/abuse=3Fid=3D30621253=2Ef809d7677e99470?=
- =?utf-8?q?ab7f1c77fd9e203d7?=
-X-Mandrill-User: md_30621253
-Feedback-ID: 30621253:30621253.20261020:md
-Message-Id: <30621253.20261020232042.6ad7f74a9a3b81.01214522@mail180-12.suw31.mandrillapp.com>
 Date: Tue, 20 Oct 2026 23:20:42 +0000
+Message-ID: 
+ <30621253.20261020232042.6ad7f74a9a3b81.01214522@mail180-12.suw31.mandrillapp.com>
 MIME-Version: 1.0
+To: subscriber@example.com
 Content-Type: multipart/alternative; boundary="_av-Z-Mka-8dBDDr-FqB9iJHfg"
 
 --_av-Z-Mka-8dBDDr-FqB9iJHfg
@@ -102,186 +14,161 @@ Content-Transfer-Encoding: quoted-printable
                                                         =3D  5 alertes pour
 ta recherche "Lausanne"  =3D
 
- 
-         
-      
+=20
+        =20
+     =20
                       D=C3=A9couvre toutes les mises =C3=A0 jour
-<https://www.properstar.ch/search?searchId=3D1371478435&profileId=3D2478727=
-350&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8u=
-c3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&u=
-tm_medium=3Demail&utm_campaign=3Dsearch-alert>
-<https://www.properstar.ch/listing/120478833?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
-   
-  
-       
-      
+<https://www.properstar.ch/search?searchId=3Dredacted&profileId=3Dredacted&=
+urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaig=
+n=3Dsearch-alert>
+<https://www.properstar.ch/listing/120478833?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
+  =20
+ =20
+      =20
+     =20
                   =3D=3D=3D  La belle vie =C3=A0 Chailly: 3.5 pi=C3=A8ces t=
 out confort
-<https://www.properstar.ch/listing/120478833?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/120478833?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
  =3D=3D=3D
 
-  Lausanne, Avenue du Temple 13 
+  Lausanne, Avenue du Temple 13=20
  Appartement =C2=B7 3.5 Pi=C3=A8ces =C2=B7 1 Salles de bains
-<https://www.properstar.ch/listing/120478833?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/120478833?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
 
 
-     CHF 800=E2=80=AF000 
+     CHF 800=E2=80=AF000=20
    CHF 890=E2=80=AF000    -90=E2=80=AF000
-<https://www.properstar.ch/listing/120478833?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
-<https://www.properstar.ch/listing/121263611?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
-   
-  
-       
-      
+<https://www.properstar.ch/listing/120478833?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/121263611?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
+  =20
+ =20
+      =20
+     =20
                   =3D=3D=3D  Appartement de 4.5 pi=C3=A8ces Minergie avec b=
 alcon de
 20 m=C2=B2
-<https://www.properstar.ch/listing/121263611?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/121263611?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
  =3D=3D=3D
 
-  Lausanne 
+  Lausanne=20
  Appartement =C2=B7 4.5 Pi=C3=A8ces
-<https://www.properstar.ch/listing/121263611?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/121263611?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
 
 
-     CHF 1=E2=80=AF190=E2=80=AF000 
+     CHF 1=E2=80=AF190=E2=80=AF000=20
    CHF 1=E2=80=AF290=E2=80=AF000    -100=E2=80=AF000
-<https://www.properstar.ch/listing/121263611?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
-<https://www.properstar.ch/listing/121425914?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
-   
-  
-       
-      
-                  =3D=3D=3D  COUP DE COEUR ATTIQUE NEUF AVEC GRANDE TERRASS=
-E
-<https://www.properstar.ch/listing/121425914?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/121263611?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/121425914?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
+  =20
+ =20
+      =20
+     =20
+                  =3D=3D=3D  COUP DE COEUR ATTIQUE NEUF AVEC GRANDE TERRASSE
+<https://www.properstar.ch/listing/121425914?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
  =3D=3D=3D
 
-  Lausanne (district), Nouveau quartier 
+  Lausanne (district), Nouveau quartier=20
  Appartement =C2=B7 3.5 Pi=C3=A8ces
-<https://www.properstar.ch/listing/121425914?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/121425914?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
 
 
    CHF 1=E2=80=AF060=E2=80=AF000
-<https://www.properstar.ch/listing/121425914?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
-<https://www.properstar.ch/listing/121425912?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
-   
-  
-       
-      
+<https://www.properstar.ch/listing/121425914?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/121425912?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
+  =20
+ =20
+      =20
+     =20
                   =3D=3D=3D  REZ-DE-JARDIN DANS UN NOUVEAU QUARTIER PROCHE =
 DE
 TOUT
-<https://www.properstar.ch/listing/121425912?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/121425912?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
  =3D=3D=3D
 
-  Lausanne (district), Nouveau quartier 
+  Lausanne (district), Nouveau quartier=20
  Appartement =C2=B7 3.5 Pi=C3=A8ces
-<https://www.properstar.ch/listing/121425912?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/121425912?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
 
 
    CHF 1=E2=80=AF040=E2=80=AF000
-<https://www.properstar.ch/listing/121425912?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
-<https://www.properstar.ch/listing/121425911?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
-   
-  
-       
-      
+<https://www.properstar.ch/listing/121425912?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/121425911?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
+  =20
+ =20
+      =20
+     =20
                   =3D=3D=3D  COUP DE C=C5=92UR NOUVEAU QUARTIER =C3=89COLOG=
 IQUE DANS UN
 ECRIN DE VERDURE
-<https://www.properstar.ch/listing/121425911?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/121425911?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
  =3D=3D=3D
 
-  Lausanne (district), Nouveau quartier 
+  Lausanne (district), Nouveau quartier=20
  Appartement =C2=B7 3.5 Pi=C3=A8ces
-<https://www.properstar.ch/listing/121425911?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/121425911?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
 
 
    CHF 995=E2=80=AF000
-<https://www.properstar.ch/listing/121425911?profileId=3D2478727350&searchI=
-d=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
-<https://www.properstar.ch/search?searchId=3D1371478435&profileId=3D2478727=
-350&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8u=
-c3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&u=
-tm_medium=3Demail&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/listing/121425911?profileId=3Dredacted&searchId=
+=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail=
+&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/search?searchId=3Dredacted&profileId=3Dredacted&=
+urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaig=
+n=3Dsearch-alert>
              Voir toutes les mises =C3=A0 jour
-<https://www.properstar.ch/search?searchId=3D1371478435&profileId=3D2478727=
-350&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8u=
-c3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&u=
-tm_medium=3Demail&utm_campaign=3Dsearch-alert>
-            
-      
-                    
-        Trop d'e-mails ? 
+<https://www.properstar.ch/search?searchId=3Dredacted&profileId=3Dredacted&=
+urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaig=
+n=3Dsearch-alert>
+           =20
+     =20
+                   =20
+        Trop d'e-mails ?=20
        Passer aux notifications quotidiennes
-<https://www.properstar.ch/search?searchId=3D1371478435&frq=3DDaily&urlToke=
-n=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHR=
-pb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=
-=3Demail&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/search?searchId=3Dredacted&frq=3DDaily&urlToken=
+=3Dredacted-48810dbdbfe7acc1=3D=3D&utm_source=3Demailalerts&utm_medium=3Dem=
+ail&utm_campaign=3Dsearch-alert>
 
-             
-       
-                  
+            =20
+      =20
+                 =20
 
       T=C3=A9l=C3=A9charger l'application
 <https://apps.apple.com/app/apple-store/id1253028900?pt=3D118713609&ct=3Dps=
@@ -289,23 +176,19 @@ _email_search_alert&mt=3D8
 >
 <https://play.google.com/store/apps/details?id=3Dcom.listglobally.propersta=
 r&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
-            
-      
-                                  
-      
+           =20
+     =20
+                                 =20
+     =20
                  Properstar SA, Rue Centrale 8, Vaud 1003 Lausanne,
 Switzerland
      Properstar.com
-<https://www.properstar.ch/contact?token=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAt=
-ZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=
-=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert=
->
+<https://www.properstar.ch/contact?token=3Dredacted&utm_source=3Demailalert=
+s&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
 Se d=C3=A9sinscrire
-<https://www.properstar.ch/unsubscribe?unsublink=3D1371478435&userId=3D5444=
-232&userEmail=3Droberto.suscriptions@gmail.com&profileId=3D2478727350&urlto=
-ken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3Jpc=
-HRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=
-=3Demail&utm_campaign=3Dsearch-alert>
+<https://www.properstar.ch/unsubscribe?unsublink=3Dredacted&userId=3Dredact=
+ed&userEmail=3Dredacted&profileId=3Dredacted&urltoken=3Dredacted&utm_source=
+=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert>
 
      =E2=80=8A
 
@@ -526,7 +409,7 @@ pace:0pt;" valign=3D"top">
 =3D"0" role=3D"presentation" style=3D"border-collapse:collapse;mso-table-ls=
 pace:0pt;mso-table-rspace:0pt;" width=3D"100%">
                           <tbody>
-                            
+                           =20
                               <tr>
                                 <td align=3D"left" class=3D"header-logo" st=
 yle=3D"text-align:left;line-height:0px;font-size:0px;padding:10px 0px;paddi=
@@ -552,7 +435,7 @@ dth=3D"142" height=3D"22">
                                   </table>
                                 </td>
                               </tr>
-                            
+                           =20
                               <tr>
                                 <td align=3D"left" style=3D"font-size:0px;p=
 adding:10px 0px;padding-top:23px;padding-bottom:16px;word-break:break-word;=
@@ -570,7 +453,7 @@ sanne&quot;
                                   </div>
                                 </td>
                               </tr>
-                            
+                           =20
                           </tbody>
                         </table>
                       </td>
@@ -628,15 +511,14 @@ eight:100%;mso-table-lspace:0pt;mso-table-rspace:0pt;">
 o;height:40px;mso-padding-alt:9px 18px;background:#00878e;border-collapse:c=
 ollapse;mso-table-lspace:0pt;mso-table-rspace:0pt;" valign=3D"middle">
                                         <a href=3D"https://www.properstar.c=
-h/search?searchId=3D1371478435&profileId=3D2478727350&urltoken=3DNzkzMTc0NG=
-QtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsL=
-mNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_cam=
-paign=3Dsearch-alert" style=3D"display:inline-block;background:#00878e;colo=
-r:#ffffff;font-family:-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, =
-Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI S=
-ymbol;font-size:16px;font-weight:400;line-height:22px;margin:0;text-decorat=
-ion:none;text-transform:none;padding:9px 18px;mso-padding-alt:0px;border-ra=
-dius:6px;" target=3D"_blank">
+h/search?searchId=3Dredacted&profileId=3Dredacted&urltoken=3Dredacted&utm_s=
+ource=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert" style=
+=3D"display:inline-block;background:#00878e;color:#ffffff;font-family:-appl=
+e-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-seri=
+f, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol;font-size:16px;font-w=
+eight:400;line-height:22px;margin:0;text-decoration:none;text-transform:non=
+e;padding:9px 18px;mso-padding-alt:0px;border-radius:6px;" target=3D"_blank=
+">
                                           D=C3=A9couvre toutes les mises =
 =C3=A0 jour
                                         </a>
@@ -660,7 +542,7 @@ dius:6px;" target=3D"_blank">
       </table>
     </div>
     <!--[if mso | IE]></td></tr></table><![endif]-->
-    
+   =20
         <!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=
 =3D"0" cellspacing=3D"0" class=3D"" role=3D"presentation" style=3D"width:60=
 0px;" width=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-lin=
@@ -702,16 +584,14 @@ break: break-word; padding-top: 0;mso-padding-alt: 0px 0px;"><table border=
 order-collapse:collapse;border-spacing:0px;"><tbody><tr><td style=3D"font-s=
 ize:0;padding-bottom: 20px; line-height: 100%; width: 570px;padding-top: 0;=
 mso-padding-alt: 0px 0px;"width=3D"570"><a href=3D"https://www.properstar.c=
-h/listing/120478833?profileId=3D2478727350&searchId=3D1371478435&urltoken=
-=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRp=
-b25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3D=
-email&utm_campaign=3Dsearch-alert" target=3D"_blank" style=3D"font-size:0;"=
-><img height=3D"342" src=3D"https://files-api.properstar.com/api/v2/files/e=
-3ecf5a0-6829-4ab7-9eb1-714a1e78c866/1?mode=3Dcrop&width=3D1280&height=3D853=
-&format=3Djpeg" style=3D"border-width: 0; border: 0; border-radius: 8px; di=
-splay: block; outline: none; text-decoration: none; height: auto; width: 57=
-0px; font-size:0;;line-height:0px" width=3D"570"></a></td></tr></tbody></ta=
-ble><![endif]-->
+h/listing/120478833?profileId=3Dredacted&searchId=3Dredacted&urltoken=3Dred=
+acted&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-ale=
+rt" target=3D"_blank" style=3D"font-size:0;"><img height=3D"342" src=3D"htt=
+ps://files-api.properstar.com/api/v2/files/00000000-0000-4000-8000-b61a1362=
+e3d8/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" style=3D"border=
+-width: 0; border: 0; border-radius: 8px; display: block; outline: none; te=
+xt-decoration: none; height: auto; width: 570px; font-size:0;;line-height:0=
+px" width=3D"570"></a></td></tr></tbody></table><![endif]-->
                                   <div style=3D"max-width:600px;overflow: h=
 idden; border-radius: 8px;position: relative;mso-hide:all;line-height: 0;ms=
 o-padding-alt: 0px 0px;">
@@ -721,10 +601,10 @@ e-height:0;mso-padding-alt:0px 0px;border-collapse:collapse;mso-table-lspac=
 e:0pt;mso-table-rspace:0pt;">
                                       <tr style=3D"vertical-align:top;">
                                         <td class=3D"listing-background" ba=
-ckground=3D"https://files-api.properstar.com/api/v2/files/e3ecf5a0-6829-4ab=
-7-9eb1-714a1e78c866/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" =
+ckground=3D"https://files-api.properstar.com/api/v2/files/00000000-0000-400=
+0-8000-b61a1362e3d8/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" =
 style=3D"background-image:url(https://files-api.properstar.com/api/v2/files=
-/e3ecf5a0-6829-4ab7-9eb1-714a1e78c866/1?mode=3Dcrop&width=3D1280&height=3D8=
+/00000000-0000-4000-8000-b61a1362e3d8/1?mode=3Dcrop&width=3D1280&height=3D8=
 53&format=3Djpeg);background-position:center;background-repeat:no-repeat;ba=
 ckground-size:cover;vertical-align:top;border-radius:8px;z-index:16;mso-pad=
 ding-alt:0px 0px;line-height:0;mso-hide:all;font-size:0;border-collapse:col=
@@ -732,10 +612,8 @@ lapse;mso-table-lspace:0pt;mso-table-rspace:0pt;" height=3D"-290">
                                           <a style=3D"padding: 190px 0;widt=
 h: 100%;z-index: 17;mso-padding-alt: 0px 0px;line-height: 0;font-size:0;dis=
 play:block;" href=3D"https://www.properstar.ch/listing/120478833?profileId=
-=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTky=
-NzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=
-=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-al=
-ert">
+=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalert=
+s&utm_medium=3Demail&utm_campaign=3Dsearch-alert">
                                           </a>
                                         </td>
                                       </tr>
@@ -802,11 +680,10 @@ ht: 400; text-decoration: none; width: 100%; max-width: 100%; -ms-text-size=
 ; -webkit-text-size-adjust: 100%;">
                                         <a style=3D"color:#323232;text-deco=
 ration: none;-ms-text-size-adjust: 100%;-webkit-text-size-adjust:none;" hre=
-f=3D"https://www.properstar.ch/listing/120478833?profileId=3D2478727350&sea=
-rchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2M=
-TE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=
-=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">La belle vie=
- =C3=A0 Chailly: 3.5 pi=C3=A8ces tout confort</a>
+f=3D"https://www.properstar.ch/listing/120478833?profileId=3Dredacted&searc=
+hId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Dem=
+ail&utm_campaign=3Dsearch-alert">La belle vie =C3=A0 Chailly: 3.5 pi=C3=A8c=
+es tout confort</a>
                                       </h4>
                                       <p style=3D"font-size:13px;font-weigh=
 t:400;margin:0;color:#797979;line-height:18px;width:100%;max-width:100%;-ms=
@@ -814,22 +691,21 @@ t:400;margin:0;color:#797979;line-height:18px;width:100%;max-width:100%;-ms=
 ite-space:normal;word-break:break-word;display:block;">
                                         <a style=3D"text-decoration: none;c=
 olor: #797979;" href=3D"https://www.properstar.ch/listing/120478833?profile=
-Id=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LT=
-kyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyO=
-g=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-a=
-lert">Lausanne, Avenue du Temple 13
+Id=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailale=
+rts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">Lausanne, Avenue du Tem=
+ple 13
                                           <br>
-                                          
+                                         =20
                                             Appartement
-                                          
-                                          
+                                         =20
+                                         =20
                                             =C2=B7 3.5 Pi=C3=A8ces
-                                          
-                                          
-                                          
+                                         =20
+                                         =20
+                                         =20
                                             =C2=B7 1 Salles de bains
-                                          
-                                          
+                                         =20
+                                         =20
                                         </a>
                                       </p>
                                       <h3 style=3D"margin: 0; line-height: =
@@ -838,12 +714,10 @@ t: none; font-weight: 600; font-size: 20px;">
                                         <a style=3D"color:#333333;text-deco=
 ration: none;width: 100%;max-width: 100%;-ms-text-size-adjust: 100%;-webkit=
 -text-size-adjust:none;" href=3D"https://www.properstar.ch/listing/12047883=
-3?profileId=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjY=
-S00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1=
-NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=
-=3Dsearch-alert">
-                                          
-                                            
+3?profileId=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=
+=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">
+                                         =20
+                                           =20
                                               <div class=3D"price-drop">
                                                 <div class=3D"price-value" =
 style=3D"color: #008E53;">
@@ -860,8 +734,8 @@ line" style=3D"line-height: 1;">
 =E2=80=AF000&nbsp; </span>
                                                 </div>
                                               </div>
-                                              
-                                          
+                                             =20
+                                         =20
                                         </a>
                                       </h3>
                                     </div>
@@ -881,7 +755,7 @@ line" style=3D"line-height: 1;">
           </table>
         </div>
         <!--[if mso | IE]></td></tr></table><![endif]-->
-      
+     =20
       <!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=3D=
 "0" cellspacing=3D"0" class=3D"" role=3D"presentation" style=3D"width:600px=
 ;" width=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-h=
@@ -941,7 +815,7 @@ on" width=3D"570px" ><tr><td style=3D"height:0;line-height:0;"> &nbsp;
         </table>
       </div>
       <!--[if mso | IE]></td></tr></table><![endif]-->
-    
+   =20
         <!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=
 =3D"0" cellspacing=3D"0" class=3D"" role=3D"presentation" style=3D"width:60=
 0px;" width=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-lin=
@@ -983,16 +857,14 @@ break: break-word; padding-top: 0;mso-padding-alt: 0px 0px;"><table border=
 order-collapse:collapse;border-spacing:0px;"><tbody><tr><td style=3D"font-s=
 ize:0;padding-bottom: 20px; line-height: 100%; width: 570px;padding-top: 0;=
 mso-padding-alt: 0px 0px;"width=3D"570"><a href=3D"https://www.properstar.c=
-h/listing/121263611?profileId=3D2478727350&searchId=3D1371478435&urltoken=
-=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRp=
-b25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3D=
-email&utm_campaign=3Dsearch-alert" target=3D"_blank" style=3D"font-size:0;"=
-><img height=3D"342" src=3D"https://files-api.properstar.com/api/v2/files/f=
-417143e-38ca-40d6-b650-042d5debd631/1?mode=3Dcrop&width=3D1280&height=3D853=
-&format=3Djpeg" style=3D"border-width: 0; border: 0; border-radius: 8px; di=
-splay: block; outline: none; text-decoration: none; height: auto; width: 57=
-0px; font-size:0;;line-height:0px" width=3D"570"></a></td></tr></tbody></ta=
-ble><![endif]-->
+h/listing/121263611?profileId=3Dredacted&searchId=3Dredacted&urltoken=3Dred=
+acted&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-ale=
+rt" target=3D"_blank" style=3D"font-size:0;"><img height=3D"342" src=3D"htt=
+ps://files-api.properstar.com/api/v2/files/00000000-0000-4000-8000-da6d01b4=
+1617/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" style=3D"border=
+-width: 0; border: 0; border-radius: 8px; display: block; outline: none; te=
+xt-decoration: none; height: auto; width: 570px; font-size:0;;line-height:0=
+px" width=3D"570"></a></td></tr></tbody></table><![endif]-->
                                   <div style=3D"max-width:600px;overflow: h=
 idden; border-radius: 8px;position: relative;mso-hide:all;line-height: 0;ms=
 o-padding-alt: 0px 0px;">
@@ -1002,10 +874,10 @@ e-height:0;mso-padding-alt:0px 0px;border-collapse:collapse;mso-table-lspac=
 e:0pt;mso-table-rspace:0pt;">
                                       <tr style=3D"vertical-align:top;">
                                         <td class=3D"listing-background" ba=
-ckground=3D"https://files-api.properstar.com/api/v2/files/f417143e-38ca-40d=
-6-b650-042d5debd631/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" =
+ckground=3D"https://files-api.properstar.com/api/v2/files/00000000-0000-400=
+0-8000-da6d01b41617/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" =
 style=3D"background-image:url(https://files-api.properstar.com/api/v2/files=
-/f417143e-38ca-40d6-b650-042d5debd631/1?mode=3Dcrop&width=3D1280&height=3D8=
+/00000000-0000-4000-8000-da6d01b41617/1?mode=3Dcrop&width=3D1280&height=3D8=
 53&format=3Djpeg);background-position:center;background-repeat:no-repeat;ba=
 ckground-size:cover;vertical-align:top;border-radius:8px;z-index:16;mso-pad=
 ding-alt:0px 0px;line-height:0;mso-hide:all;font-size:0;border-collapse:col=
@@ -1013,10 +885,8 @@ lapse;mso-table-lspace:0pt;mso-table-rspace:0pt;" height=3D"-290">
                                           <a style=3D"padding: 190px 0;widt=
 h: 100%;z-index: 17;mso-padding-alt: 0px 0px;line-height: 0;font-size:0;dis=
 play:block;" href=3D"https://www.properstar.ch/listing/121263611?profileId=
-=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTky=
-NzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=
-=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-al=
-ert">
+=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalert=
+s&utm_medium=3Demail&utm_campaign=3Dsearch-alert">
                                           </a>
                                         </td>
                                       </tr>
@@ -1083,11 +953,10 @@ ht: 400; text-decoration: none; width: 100%; max-width: 100%; -ms-text-size=
 ; -webkit-text-size-adjust: 100%;">
                                         <a style=3D"color:#323232;text-deco=
 ration: none;-ms-text-size-adjust: 100%;-webkit-text-size-adjust:none;" hre=
-f=3D"https://www.properstar.ch/listing/121263611?profileId=3D2478727350&sea=
-rchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2M=
-TE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=
-=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">Appartement =
-de 4.5 pi=C3=A8ces Minergie avec balcon de 20 m=C2=B2</a>
+f=3D"https://www.properstar.ch/listing/121263611?profileId=3Dredacted&searc=
+hId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Dem=
+ail&utm_campaign=3Dsearch-alert">Appartement de 4.5 pi=C3=A8ces Minergie av=
+ec balcon de 20 m=C2=B2</a>
                                       </h4>
                                       <p style=3D"font-size:13px;font-weigh=
 t:400;margin:0;color:#797979;line-height:18px;width:100%;max-width:100%;-ms=
@@ -1095,20 +964,18 @@ t:400;margin:0;color:#797979;line-height:18px;width:100%;max-width:100%;-ms=
 ite-space:normal;word-break:break-word;display:block;">
                                         <a style=3D"text-decoration: none;c=
 olor: #797979;" href=3D"https://www.properstar.ch/listing/121263611?profile=
-Id=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LT=
-kyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyO=
-g=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-a=
-lert">Lausanne
+Id=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailale=
+rts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">Lausanne
                                           <br>
-                                          
+                                         =20
                                             Appartement
-                                          
-                                          
+                                         =20
+                                         =20
                                             =C2=B7 4.5 Pi=C3=A8ces
-                                          
-                                          
-                                          
-                                          
+                                         =20
+                                         =20
+                                         =20
+                                         =20
                                         </a>
                                       </p>
                                       <h3 style=3D"margin: 0; line-height: =
@@ -1117,12 +984,10 @@ t: none; font-weight: 600; font-size: 20px;">
                                         <a style=3D"color:#333333;text-deco=
 ration: none;width: 100%;max-width: 100%;-ms-text-size-adjust: 100%;-webkit=
 -text-size-adjust:none;" href=3D"https://www.properstar.ch/listing/12126361=
-1?profileId=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjY=
-S00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1=
-NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=
-=3Dsearch-alert">
-                                          
-                                            
+1?profileId=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=
+=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">
+                                         =20
+                                           =20
                                               <div class=3D"price-drop">
                                                 <div class=3D"price-value" =
 style=3D"color: #008E53;">
@@ -1141,8 +1006,8 @@ line" style=3D"line-height: 1;">
 0=E2=80=AF000&nbsp; </span>
                                                 </div>
                                               </div>
-                                              
-                                          
+                                             =20
+                                         =20
                                         </a>
                                       </h3>
                                     </div>
@@ -1162,7 +1027,7 @@ line" style=3D"line-height: 1;">
           </table>
         </div>
         <!--[if mso | IE]></td></tr></table><![endif]-->
-      
+     =20
       <!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=3D=
 "0" cellspacing=3D"0" class=3D"" role=3D"presentation" style=3D"width:600px=
 ;" width=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-h=
@@ -1222,7 +1087,7 @@ on" width=3D"570px" ><tr><td style=3D"height:0;line-height:0;"> &nbsp;
         </table>
       </div>
       <!--[if mso | IE]></td></tr></table><![endif]-->
-    
+   =20
         <!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=
 =3D"0" cellspacing=3D"0" class=3D"" role=3D"presentation" style=3D"width:60=
 0px;" width=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-lin=
@@ -1264,16 +1129,14 @@ break: break-word; padding-top: 0;mso-padding-alt: 0px 0px;"><table border=
 order-collapse:collapse;border-spacing:0px;"><tbody><tr><td style=3D"font-s=
 ize:0;padding-bottom: 20px; line-height: 100%; width: 570px;padding-top: 0;=
 mso-padding-alt: 0px 0px;"width=3D"570"><a href=3D"https://www.properstar.c=
-h/listing/121425914?profileId=3D2478727350&searchId=3D1371478435&urltoken=
-=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRp=
-b25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3D=
-email&utm_campaign=3Dsearch-alert" target=3D"_blank" style=3D"font-size:0;"=
-><img height=3D"342" src=3D"https://files-api.properstar.com/api/v2/files/5=
-6c5c713-86df-4ac9-9c2b-219c8ebdbcbc/1?mode=3Dcrop&width=3D1280&height=3D853=
-&format=3Djpeg" style=3D"border-width: 0; border: 0; border-radius: 8px; di=
-splay: block; outline: none; text-decoration: none; height: auto; width: 57=
-0px; font-size:0;;line-height:0px" width=3D"570"></a></td></tr></tbody></ta=
-ble><![endif]-->
+h/listing/121425914?profileId=3Dredacted&searchId=3Dredacted&urltoken=3Dred=
+acted&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-ale=
+rt" target=3D"_blank" style=3D"font-size:0;"><img height=3D"342" src=3D"htt=
+ps://files-api.properstar.com/api/v2/files/00000000-0000-4000-8000-f9f4a565=
+246a/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" style=3D"border=
+-width: 0; border: 0; border-radius: 8px; display: block; outline: none; te=
+xt-decoration: none; height: auto; width: 570px; font-size:0;;line-height:0=
+px" width=3D"570"></a></td></tr></tbody></table><![endif]-->
                                   <div style=3D"max-width:600px;overflow: h=
 idden; border-radius: 8px;position: relative;mso-hide:all;line-height: 0;ms=
 o-padding-alt: 0px 0px;">
@@ -1283,10 +1146,10 @@ e-height:0;mso-padding-alt:0px 0px;border-collapse:collapse;mso-table-lspac=
 e:0pt;mso-table-rspace:0pt;">
                                       <tr style=3D"vertical-align:top;">
                                         <td class=3D"listing-background" ba=
-ckground=3D"https://files-api.properstar.com/api/v2/files/56c5c713-86df-4ac=
-9-9c2b-219c8ebdbcbc/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" =
+ckground=3D"https://files-api.properstar.com/api/v2/files/00000000-0000-400=
+0-8000-f9f4a565246a/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" =
 style=3D"background-image:url(https://files-api.properstar.com/api/v2/files=
-/56c5c713-86df-4ac9-9c2b-219c8ebdbcbc/1?mode=3Dcrop&width=3D1280&height=3D8=
+/00000000-0000-4000-8000-f9f4a565246a/1?mode=3Dcrop&width=3D1280&height=3D8=
 53&format=3Djpeg);background-position:center;background-repeat:no-repeat;ba=
 ckground-size:cover;vertical-align:top;border-radius:8px;z-index:16;mso-pad=
 ding-alt:0px 0px;line-height:0;mso-hide:all;font-size:0;border-collapse:col=
@@ -1294,10 +1157,8 @@ lapse;mso-table-lspace:0pt;mso-table-rspace:0pt;" height=3D"-290">
                                           <a style=3D"padding: 190px 0;widt=
 h: 100%;z-index: 17;mso-padding-alt: 0px 0px;line-height: 0;font-size:0;dis=
 play:block;" href=3D"https://www.properstar.ch/listing/121425914?profileId=
-=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTky=
-NzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=
-=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-al=
-ert">
+=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalert=
+s&utm_medium=3Demail&utm_campaign=3Dsearch-alert">
                                           </a>
                                         </td>
                                       </tr>
@@ -1364,11 +1225,10 @@ ht: 400; text-decoration: none; width: 100%; max-width: 100%; -ms-text-size=
 ; -webkit-text-size-adjust: 100%;">
                                         <a style=3D"color:#323232;text-deco=
 ration: none;-ms-text-size-adjust: 100%;-webkit-text-size-adjust:none;" hre=
-f=3D"https://www.properstar.ch/listing/121425914?profileId=3D2478727350&sea=
-rchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2M=
-TE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=
-=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">COUP DE COEU=
-R  ATTIQUE NEUF AVEC GRANDE TERRASSE </a>
+f=3D"https://www.properstar.ch/listing/121425914?profileId=3Dredacted&searc=
+hId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Dem=
+ail&utm_campaign=3Dsearch-alert">COUP DE COEUR  ATTIQUE NEUF AVEC GRANDE TE=
+RRASSE </a>
                                       </h4>
                                       <p style=3D"font-size:13px;font-weigh=
 t:400;margin:0;color:#797979;line-height:18px;width:100%;max-width:100%;-ms=
@@ -1376,20 +1236,19 @@ t:400;margin:0;color:#797979;line-height:18px;width:100%;max-width:100%;-ms=
 ite-space:normal;word-break:break-word;display:block;">
                                         <a style=3D"text-decoration: none;c=
 olor: #797979;" href=3D"https://www.properstar.ch/listing/121425914?profile=
-Id=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LT=
-kyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyO=
-g=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-a=
-lert">Lausanne (district), Nouveau quartier
+Id=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailale=
+rts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">Lausanne (district), No=
+uveau quartier
                                           <br>
-                                          
+                                         =20
                                             Appartement
-                                          
-                                          
+                                         =20
+                                         =20
                                             =C2=B7 3.5 Pi=C3=A8ces
-                                          
-                                          
-                                          
-                                          
+                                         =20
+                                         =20
+                                         =20
+                                         =20
                                         </a>
                                       </p>
                                       <h3 style=3D"margin: 0; line-height: =
@@ -1398,15 +1257,13 @@ t: none; font-weight: 600; font-size: 20px;">
                                         <a style=3D"color:#333333;text-deco=
 ration: none;width: 100%;max-width: 100%;-ms-text-size-adjust: 100%;-webkit=
 -text-size-adjust:none;" href=3D"https://www.properstar.ch/listing/12142591=
-4?profileId=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjY=
-S00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1=
-NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=
-=3Dsearch-alert">
-                                          
-                                            
+4?profileId=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=
+=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">
+                                         =20
+                                           =20
                                               CHF 1=E2=80=AF060=E2=80=AF000
-                                            
-                                          
+                                           =20
+                                         =20
                                         </a>
                                       </h3>
                                     </div>
@@ -1426,7 +1283,7 @@ NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=
           </table>
         </div>
         <!--[if mso | IE]></td></tr></table><![endif]-->
-      
+     =20
       <!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=3D=
 "0" cellspacing=3D"0" class=3D"" role=3D"presentation" style=3D"width:600px=
 ;" width=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-h=
@@ -1486,7 +1343,7 @@ on" width=3D"570px" ><tr><td style=3D"height:0;line-height:0;"> &nbsp;
         </table>
       </div>
       <!--[if mso | IE]></td></tr></table><![endif]-->
-    
+   =20
         <!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=
 =3D"0" cellspacing=3D"0" class=3D"" role=3D"presentation" style=3D"width:60=
 0px;" width=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-lin=
@@ -1528,16 +1385,14 @@ break: break-word; padding-top: 0;mso-padding-alt: 0px 0px;"><table border=
 order-collapse:collapse;border-spacing:0px;"><tbody><tr><td style=3D"font-s=
 ize:0;padding-bottom: 20px; line-height: 100%; width: 570px;padding-top: 0;=
 mso-padding-alt: 0px 0px;"width=3D"570"><a href=3D"https://www.properstar.c=
-h/listing/121425912?profileId=3D2478727350&searchId=3D1371478435&urltoken=
-=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRp=
-b25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3D=
-email&utm_campaign=3Dsearch-alert" target=3D"_blank" style=3D"font-size:0;"=
-><img height=3D"342" src=3D"https://files-api.properstar.com/api/v2/files/1=
-c0eac7c-d3f4-457a-ac13-ff5d7c24ca75/1?mode=3Dcrop&width=3D1280&height=3D853=
-&format=3Djpeg" style=3D"border-width: 0; border: 0; border-radius: 8px; di=
-splay: block; outline: none; text-decoration: none; height: auto; width: 57=
-0px; font-size:0;;line-height:0px" width=3D"570"></a></td></tr></tbody></ta=
-ble><![endif]-->
+h/listing/121425912?profileId=3Dredacted&searchId=3Dredacted&urltoken=3Dred=
+acted&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-ale=
+rt" target=3D"_blank" style=3D"font-size:0;"><img height=3D"342" src=3D"htt=
+ps://files-api.properstar.com/api/v2/files/00000000-0000-4000-8000-ba79dd0d=
+de4f/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" style=3D"border=
+-width: 0; border: 0; border-radius: 8px; display: block; outline: none; te=
+xt-decoration: none; height: auto; width: 570px; font-size:0;;line-height:0=
+px" width=3D"570"></a></td></tr></tbody></table><![endif]-->
                                   <div style=3D"max-width:600px;overflow: h=
 idden; border-radius: 8px;position: relative;mso-hide:all;line-height: 0;ms=
 o-padding-alt: 0px 0px;">
@@ -1547,10 +1402,10 @@ e-height:0;mso-padding-alt:0px 0px;border-collapse:collapse;mso-table-lspac=
 e:0pt;mso-table-rspace:0pt;">
                                       <tr style=3D"vertical-align:top;">
                                         <td class=3D"listing-background" ba=
-ckground=3D"https://files-api.properstar.com/api/v2/files/1c0eac7c-d3f4-457=
-a-ac13-ff5d7c24ca75/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" =
+ckground=3D"https://files-api.properstar.com/api/v2/files/00000000-0000-400=
+0-8000-ba79dd0dde4f/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" =
 style=3D"background-image:url(https://files-api.properstar.com/api/v2/files=
-/1c0eac7c-d3f4-457a-ac13-ff5d7c24ca75/1?mode=3Dcrop&width=3D1280&height=3D8=
+/00000000-0000-4000-8000-ba79dd0dde4f/1?mode=3Dcrop&width=3D1280&height=3D8=
 53&format=3Djpeg);background-position:center;background-repeat:no-repeat;ba=
 ckground-size:cover;vertical-align:top;border-radius:8px;z-index:16;mso-pad=
 ding-alt:0px 0px;line-height:0;mso-hide:all;font-size:0;border-collapse:col=
@@ -1558,10 +1413,8 @@ lapse;mso-table-lspace:0pt;mso-table-rspace:0pt;" height=3D"-290">
                                           <a style=3D"padding: 190px 0;widt=
 h: 100%;z-index: 17;mso-padding-alt: 0px 0px;line-height: 0;font-size:0;dis=
 play:block;" href=3D"https://www.properstar.ch/listing/121425912?profileId=
-=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTky=
-NzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=
-=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-al=
-ert">
+=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalert=
+s&utm_medium=3Demail&utm_campaign=3Dsearch-alert">
                                           </a>
                                         </td>
                                       </tr>
@@ -1628,11 +1481,10 @@ ht: 400; text-decoration: none; width: 100%; max-width: 100%; -ms-text-size=
 ; -webkit-text-size-adjust: 100%;">
                                         <a style=3D"color:#323232;text-deco=
 ration: none;-ms-text-size-adjust: 100%;-webkit-text-size-adjust:none;" hre=
-f=3D"https://www.properstar.ch/listing/121425912?profileId=3D2478727350&sea=
-rchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2M=
-TE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=
-=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">REZ-DE-JARDI=
-N DANS UN NOUVEAU QUARTIER PROCHE DE TOUT </a>
+f=3D"https://www.properstar.ch/listing/121425912?profileId=3Dredacted&searc=
+hId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Dem=
+ail&utm_campaign=3Dsearch-alert">REZ-DE-JARDIN DANS UN NOUVEAU QUARTIER PRO=
+CHE DE TOUT </a>
                                       </h4>
                                       <p style=3D"font-size:13px;font-weigh=
 t:400;margin:0;color:#797979;line-height:18px;width:100%;max-width:100%;-ms=
@@ -1640,20 +1492,19 @@ t:400;margin:0;color:#797979;line-height:18px;width:100%;max-width:100%;-ms=
 ite-space:normal;word-break:break-word;display:block;">
                                         <a style=3D"text-decoration: none;c=
 olor: #797979;" href=3D"https://www.properstar.ch/listing/121425912?profile=
-Id=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LT=
-kyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyO=
-g=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-a=
-lert">Lausanne (district), Nouveau quartier
+Id=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailale=
+rts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">Lausanne (district), No=
+uveau quartier
                                           <br>
-                                          
+                                         =20
                                             Appartement
-                                          
-                                          
+                                         =20
+                                         =20
                                             =C2=B7 3.5 Pi=C3=A8ces
-                                          
-                                          
-                                          
-                                          
+                                         =20
+                                         =20
+                                         =20
+                                         =20
                                         </a>
                                       </p>
                                       <h3 style=3D"margin: 0; line-height: =
@@ -1662,15 +1513,13 @@ t: none; font-weight: 600; font-size: 20px;">
                                         <a style=3D"color:#333333;text-deco=
 ration: none;width: 100%;max-width: 100%;-ms-text-size-adjust: 100%;-webkit=
 -text-size-adjust:none;" href=3D"https://www.properstar.ch/listing/12142591=
-2?profileId=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjY=
-S00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1=
-NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=
-=3Dsearch-alert">
-                                          
-                                            
+2?profileId=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=
+=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">
+                                         =20
+                                           =20
                                               CHF 1=E2=80=AF040=E2=80=AF000
-                                            
-                                          
+                                           =20
+                                         =20
                                         </a>
                                       </h3>
                                     </div>
@@ -1690,7 +1539,7 @@ NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=
           </table>
         </div>
         <!--[if mso | IE]></td></tr></table><![endif]-->
-      
+     =20
       <!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=3D=
 "0" cellspacing=3D"0" class=3D"" role=3D"presentation" style=3D"width:600px=
 ;" width=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-h=
@@ -1750,7 +1599,7 @@ on" width=3D"570px" ><tr><td style=3D"height:0;line-height:0;"> &nbsp;
         </table>
       </div>
       <!--[if mso | IE]></td></tr></table><![endif]-->
-    
+   =20
         <!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=
 =3D"0" cellspacing=3D"0" class=3D"" role=3D"presentation" style=3D"width:60=
 0px;" width=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-lin=
@@ -1792,16 +1641,14 @@ break: break-word; padding-top: 0;mso-padding-alt: 0px 0px;"><table border=
 order-collapse:collapse;border-spacing:0px;"><tbody><tr><td style=3D"font-s=
 ize:0;padding-bottom: 20px; line-height: 100%; width: 570px;padding-top: 0;=
 mso-padding-alt: 0px 0px;"width=3D"570"><a href=3D"https://www.properstar.c=
-h/listing/121425911?profileId=3D2478727350&searchId=3D1371478435&urltoken=
-=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRp=
-b25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3D=
-email&utm_campaign=3Dsearch-alert" target=3D"_blank" style=3D"font-size:0;"=
-><img height=3D"342" src=3D"https://files-api.properstar.com/api/v2/files/9=
-1d32c66-f2f2-49c7-a019-33e75879a46e/1?mode=3Dcrop&width=3D1280&height=3D853=
-&format=3Djpeg" style=3D"border-width: 0; border: 0; border-radius: 8px; di=
-splay: block; outline: none; text-decoration: none; height: auto; width: 57=
-0px; font-size:0;;line-height:0px" width=3D"570"></a></td></tr></tbody></ta=
-ble><![endif]-->
+h/listing/121425911?profileId=3Dredacted&searchId=3Dredacted&urltoken=3Dred=
+acted&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-ale=
+rt" target=3D"_blank" style=3D"font-size:0;"><img height=3D"342" src=3D"htt=
+ps://files-api.properstar.com/api/v2/files/00000000-0000-4000-8000-73a61c64=
+58a0/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" style=3D"border=
+-width: 0; border: 0; border-radius: 8px; display: block; outline: none; te=
+xt-decoration: none; height: auto; width: 570px; font-size:0;;line-height:0=
+px" width=3D"570"></a></td></tr></tbody></table><![endif]-->
                                   <div style=3D"max-width:600px;overflow: h=
 idden; border-radius: 8px;position: relative;mso-hide:all;line-height: 0;ms=
 o-padding-alt: 0px 0px;">
@@ -1811,10 +1658,10 @@ e-height:0;mso-padding-alt:0px 0px;border-collapse:collapse;mso-table-lspac=
 e:0pt;mso-table-rspace:0pt;">
                                       <tr style=3D"vertical-align:top;">
                                         <td class=3D"listing-background" ba=
-ckground=3D"https://files-api.properstar.com/api/v2/files/91d32c66-f2f2-49c=
-7-a019-33e75879a46e/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" =
+ckground=3D"https://files-api.properstar.com/api/v2/files/00000000-0000-400=
+0-8000-73a61c6458a0/1?mode=3Dcrop&width=3D1280&height=3D853&format=3Djpeg" =
 style=3D"background-image:url(https://files-api.properstar.com/api/v2/files=
-/91d32c66-f2f2-49c7-a019-33e75879a46e/1?mode=3Dcrop&width=3D1280&height=3D8=
+/00000000-0000-4000-8000-73a61c6458a0/1?mode=3Dcrop&width=3D1280&height=3D8=
 53&format=3Djpeg);background-position:center;background-repeat:no-repeat;ba=
 ckground-size:cover;vertical-align:top;border-radius:8px;z-index:16;mso-pad=
 ding-alt:0px 0px;line-height:0;mso-hide:all;font-size:0;border-collapse:col=
@@ -1822,10 +1669,8 @@ lapse;mso-table-lspace:0pt;mso-table-rspace:0pt;" height=3D"-290">
                                           <a style=3D"padding: 190px 0;widt=
 h: 100%;z-index: 17;mso-padding-alt: 0px 0px;line-height: 0;font-size:0;dis=
 play:block;" href=3D"https://www.properstar.ch/listing/121425911?profileId=
-=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTky=
-NzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=
-=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-al=
-ert">
+=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalert=
+s&utm_medium=3Demail&utm_campaign=3Dsearch-alert">
                                           </a>
                                         </td>
                                       </tr>
@@ -1892,11 +1737,10 @@ ht: 400; text-decoration: none; width: 100%; max-width: 100%; -ms-text-size=
 ; -webkit-text-size-adjust: 100%;">
                                         <a style=3D"color:#323232;text-deco=
 ration: none;-ms-text-size-adjust: 100%;-webkit-text-size-adjust:none;" hre=
-f=3D"https://www.properstar.ch/listing/121425911?profileId=3D2478727350&sea=
-rchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2M=
-TE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=
-=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">COUP DE C=C5=
-=92UR  NOUVEAU QUARTIER =C3=89COLOGIQUE DANS UN ECRIN DE VERDURE</a>
+f=3D"https://www.properstar.ch/listing/121425911?profileId=3Dredacted&searc=
+hId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailalerts&utm_medium=3Dem=
+ail&utm_campaign=3Dsearch-alert">COUP DE C=C5=92UR  NOUVEAU QUARTIER =C3=89=
+COLOGIQUE DANS UN ECRIN DE VERDURE</a>
                                       </h4>
                                       <p style=3D"font-size:13px;font-weigh=
 t:400;margin:0;color:#797979;line-height:18px;width:100%;max-width:100%;-ms=
@@ -1904,20 +1748,19 @@ t:400;margin:0;color:#797979;line-height:18px;width:100%;max-width:100%;-ms=
 ite-space:normal;word-break:break-word;display:block;">
                                         <a style=3D"text-decoration: none;c=
 olor: #797979;" href=3D"https://www.properstar.ch/listing/121425911?profile=
-Id=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LT=
-kyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyO=
-g=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-a=
-lert">Lausanne (district), Nouveau quartier
+Id=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=3Demailale=
+rts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">Lausanne (district), No=
+uveau quartier
                                           <br>
-                                          
+                                         =20
                                             Appartement
-                                          
-                                          
+                                         =20
+                                         =20
                                             =C2=B7 3.5 Pi=C3=A8ces
-                                          
-                                          
-                                          
-                                          
+                                         =20
+                                         =20
+                                         =20
+                                         =20
                                         </a>
                                       </p>
                                       <h3 style=3D"margin: 0; line-height: =
@@ -1926,15 +1769,13 @@ t: none; font-weight: 600; font-size: 20px;">
                                         <a style=3D"color:#333333;text-deco=
 ration: none;width: 100%;max-width: 100%;-ms-text-size-adjust: 100%;-webkit=
 -text-size-adjust:none;" href=3D"https://www.properstar.ch/listing/12142591=
-1?profileId=3D2478727350&searchId=3D1371478435&urltoken=3DNzkzMTc0NGQtNTNjY=
-S00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1=
-NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=
-=3Dsearch-alert">
-                                          
-                                            
+1?profileId=3Dredacted&searchId=3Dredacted&urltoken=3Dredacted&utm_source=
+=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">
+                                         =20
+                                           =20
                                               CHF 995=E2=80=AF000
-                                            
-                                          
+                                           =20
+                                         =20
                                         </a>
                                       </h3>
                                     </div>
@@ -1954,7 +1795,7 @@ NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=
           </table>
         </div>
         <!--[if mso | IE]></td></tr></table><![endif]-->
-      
+     =20
       <!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=3D=
 "0" cellspacing=3D"0" class=3D"" role=3D"presentation" style=3D"width:600px=
 ;" width=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-h=
@@ -2014,7 +1855,7 @@ on" width=3D"570px" ><tr><td style=3D"height:0;line-height:0;"> &nbsp;
         </table>
       </div>
       <!--[if mso | IE]></td></tr></table><![endif]-->
-    
+   =20
     <!--[if mso | IE]><table align=3D"center" border=3D"0" cellpadding=3D"0=
 " cellspacing=3D"0" class=3D"" role=3D"presentation" style=3D"width:600px;"=
  width=3D"600" ><tr><td style=3D"line-height:0px;font-size:0px;mso-line-hei=
@@ -2059,11 +1900,10 @@ tion" style=3D"border:none;cursor:auto;height:40px;mso-padding-alt:0 18px;b=
 order-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;" valign=
 =3D"bottom">
                                         <a href=3D"https://www.properstar.c=
-h/search?searchId=3D1371478435&profileId=3D2478727350&urltoken=3DNzkzMTc0NG=
-QtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsL=
-mNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_cam=
-paign=3Dsearch-alert" style=3D"display:inline-block;margin:0;text-decoratio=
-n:none;text-transform:none;mso-padding-alt:0px;" target=3D"_blank">
+h/search?searchId=3Dredacted&profileId=3Dredacted&urltoken=3Dredacted&utm_s=
+ource=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert" style=
+=3D"display:inline-block;margin:0;text-decoration:none;text-transform:none;=
+mso-padding-alt:0px;" target=3D"_blank">
                                           <img width=3D"240" height=3D"auto=
 " src=3D"https://res.listglobally.com/email/common/house4" style=3D"border-=
 width:0;border:0;border-radius:8px 8px 0 0;display:block;outline:none;text-=
@@ -2090,15 +1930,14 @@ eight:100%;mso-table-lspace:0pt;mso-table-rspace:0pt;">
 o;height:40px;mso-padding-alt:9px 18px;background:#00878e;border-collapse:c=
 ollapse;mso-table-lspace:0pt;mso-table-rspace:0pt;" valign=3D"middle">
                                         <a href=3D"https://www.properstar.c=
-h/search?searchId=3D1371478435&profileId=3D2478727350&urltoken=3DNzkzMTc0NG=
-QtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsL=
-mNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_cam=
-paign=3Dsearch-alert" style=3D"display:inline-block;background:#00878e;colo=
-r:#ffffff;font-family:-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, =
-Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI S=
-ymbol;font-size:16px;font-weight:400;line-height:22px;margin:0;text-decorat=
-ion:none;text-transform:none;padding:9px 18px;mso-padding-alt:0px;border-ra=
-dius:6px;" target=3D"_blank">
+h/search?searchId=3Dredacted&profileId=3Dredacted&urltoken=3Dredacted&utm_s=
+ource=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert" style=
+=3D"display:inline-block;background:#00878e;color:#ffffff;font-family:-appl=
+e-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-seri=
+f, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol;font-size:16px;font-w=
+eight:400;line-height:22px;margin:0;text-decoration:none;text-transform:non=
+e;padding:9px 18px;mso-padding-alt:0px;border-radius:6px;" target=3D"_blank=
+">
                                           Voir toutes les mises =C3=A0 jour
                                         </a>
                                       </td>
@@ -2135,7 +1974,7 @@ table-lspace:0pt;mso-table-rspace:0pt;">
 -rspace:0pt;">
               <!--[if mso | IE]><table role=3D"presentation" border=3D"0" c=
 ellpadding=3D"0" cellspacing=3D"0"><tr><![endif]-->
-              
+             =20
                 <!--[if mso | IE]><td class=3D"" style=3D"vertical-align:to=
 p;width:300px;" ><![endif]-->
                 <div class=3D"mj-column-per-50 mj-outlook-group-fix" style=
@@ -2201,10 +2040,9 @@ te;padding:0;mso-table-lspace:0pt;mso-table-rspace:0pt;">
                         Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol;
                     ">
                                             <a href=3D"https://www.properst=
-ar.ch/search?searchId=3D1371478435&frq=3DDaily&urlToken=3DNzkzMTc0NGQtNTNjY=
-S00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1=
-NDQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=
-=3Dsearch-alert" style=3D"color: #797979; text-decoration: underline;">
+ar.ch/search?searchId=3Dredacted&frq=3DDaily&urlToken=3Dredacted-48810dbdbf=
+e7acc1=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsea=
+rch-alert" style=3D"color: #797979; text-decoration: underline;">
                                               Passer aux notifications quot=
 idiennes</a>
                                           </div>
@@ -2222,7 +2060,7 @@ idiennes</a>
                   </table>
                 </div>
                 <!--[if mso | IE]></td><![endif]-->
-              
+             =20
               <!--[if mso | IE]></tr></table><![endif]-->
             </td>
           </tr>
@@ -2458,18 +2296,15 @@ inkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif, Apple Col=
 or Emoji, Segoe UI Emoji, Segoe UI Symbol;font-size:16px;font-weight:400;li=
 ne-height:24px;text-align:left;color:#323232;"><a style=3D"line-height: 18p=
 x; font-size: 13px;font-weight: 400; color: #797979; text-decoration: under=
-line;" href=3D"https://www.properstar.ch/contact?token=3DNzkzMTc0NGQtNTNjYS=
-00YzI0LTkyNzAtZmJmZGZlZjU2MTE2OnJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1N=
-DQ0MjMyOg=3D=3D&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3D=
-search-alert">Properstar.com</a>
+line;" href=3D"https://www.properstar.ch/contact?token=3Dredacted&utm_sourc=
+e=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">Properstar.=
+com</a>
                                   <a style=3D"line-height: 18px; font-size:=
  13px;font-weight: 400; color: #797979; text-decoration: underline; margin-=
-left: 23px;" href=3D"https://www.properstar.ch/unsubscribe?unsublink=3D1371=
-478435&userId=3D5444232&userEmail=3Droberto.suscriptions@gmail.com&profileI=
-d=3D2478727350&urltoken=3DNzkzMTc0NGQtNTNjYS00YzI0LTkyNzAtZmJmZGZlZjU2MTE2O=
-nJvYmVydG8uc3VzY3JpcHRpb25zQGdtYWlsLmNvbTo1NDQ0MjMyOg=3D=3D&utm_source=3Dem=
-ailalerts&utm_medium=3Demail&utm_campaign=3Dsearch-alert">Se d=C3=A9sinscri=
-re</a>
+left: 23px;" href=3D"https://www.properstar.ch/unsubscribe?unsublink=3Dreda=
+cted&userId=3Dredacted&userEmail=3Dredacted&profileId=3Dredacted&urltoken=
+=3Dredacted&utm_source=3Demailalerts&utm_medium=3Demail&utm_campaign=3Dsear=
+ch-alert">Se d=C3=A9sinscrire</a>
                                 </div>
                               </td>
                             </tr>
@@ -2496,10 +2331,9 @@ le-rspace:0pt;">
     </div>
     <!--[if mso | IE]></td></tr></table><![endif]-->
   </div>
-<img src=3D"https://mandrillapp.com/track/open.php?u=3D30621253&id=3Df809d7=
-677e99470ab7f1c77fd9e203d7" height=3D"1" width=3D"1" alt=3D""></body>
+<img src=3D"https://mandrillapp.com/track/open.php?u=3D30621253&id=3Dredact=
+ed-093e13d46df5164a" height=3D"1" width=3D"1" alt=3D""></body>
 
 </html>
 
 --_av-Z-Mka-8dBDDr-FqB9iJHfg--
-
