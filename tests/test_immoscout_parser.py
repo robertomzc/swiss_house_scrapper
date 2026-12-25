@@ -61,28 +61,20 @@ Delete search alert
     assert entries[0]['surface_m2'] == 77.0
 
 
-def test_tracking_redirect_to_municipality_guide_is_not_a_listing_url(monkeypatch):
-    class RedirectResponse:
-        def __enter__(self):
-            return self
+def test_opaque_tracking_links_are_never_opened(monkeypatch):
+    """They can be the "Delete search alert" link."""
+    def no_network(*_args, **_kwargs):
+        raise AssertionError('network used')
 
-        def __exit__(self, *_args):
-            return None
-
-        def geturl(self):
-            return 'https://www.immoscout24.ch/c/en/lp/municipality-guide?lang=en'
-
-    monkeypatch.setattr(
-        immoscout_parser,
-        'urlopen',
-        lambda *_args, **_kwargs: RedirectResponse(),
+    monkeypatch.setattr('socket.socket.connect', no_network)
+    monkeypatch.setattr('socket.getaddrinfo', no_network)
+    msg = make_email(
+        '1081 Montpreveyres\n77 m2\n3.5 rooms\nCHF 740,000.–\n\n'
+        'Delete search alert\nhttps://u123.ct.sendgrid.net/ls/click?upn=token\n'
     )
 
-    urls = immoscout_parser._extract_listing_urls(
-        'https://u123.ct.sendgrid.net/ls/click?upn=tracking-token'
-    )
-
-    assert urls == []
+    assert [entry['url'] for entry in parse_email(msg)] == [None]
+    assert not hasattr(immoscout_parser, 'urlopen')
 
 
 def test_listing_without_specific_url_has_no_url():

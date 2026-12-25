@@ -80,12 +80,13 @@ def test_newhome_text_keeps_a_block_identified_only_by_its_price():
     assert [entry['price'] for entry in parse_email(msg)] == [900000, 800000]
 
 
-def test_properstar_house_address_stops_before_the_property_type():
+@pytest.mark.parametrize('property_type', ['Maison', 'Villa individuelle', 'Maison de maître'])
+def test_properstar_address_excludes_the_property_type(property_type):
     msg = EmailMessage()
     msg['From'] = 'noreply@properstar.com'
     msg.set_content(
         '<table><tr><td><h3 class="listing-title">Belle villa</h3> Epalinges '
-        '<p>Maison · 5 Pièces</p><p class="price-value">CHF 1 170 000</p>'
+        f'<p>{property_type} · 5 Pièces</p><p class="price-value">CHF 1 170 000</p>'
         '<a href="https://www.properstar.ch/listing/1">x</a></td></tr></table>',
         subtype='html',
     )

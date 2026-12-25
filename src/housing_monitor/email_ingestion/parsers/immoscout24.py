@@ -5,7 +5,6 @@ from email.message import EmailMessage
 from html import unescape
 from typing import Optional
 from urllib.parse import unquote, urlsplit
-from urllib.request import Request, urlopen
 
 from .common import email_to_text, extract_address, extract_price, extract_rooms, extract_surface, split_listing_blocks
 from ..model import listing_id_from_url
@@ -34,23 +33,6 @@ def _strip_html(raw: str) -> str:
     raw = re.sub(r'[ \t]+', ' ', raw)
     raw = re.sub(r'\n{3,}', '\n\n', raw)
     return raw.strip()
-
-
-def _canonicalize_immoscout_url(raw_url: str) -> str:
-    if not raw_url:
-        return ""
-    if _is_direct_listing_url(raw_url):
-        return raw_url
-    if 'sendgrid.net' in raw_url.lower():
-        try:
-            req = Request(raw_url, headers={'User-Agent': 'Mozilla/5.0'})
-            with urlopen(req, timeout=15) as resp:
-                final_url = resp.geturl()
-                if _is_direct_listing_url(final_url):
-                    return final_url
-        except Exception:
-            pass
-    return raw_url
 
 
 def _is_direct_listing_url(url: str) -> bool:
@@ -88,7 +70,7 @@ def _extract_tracking_urls(text: str) -> list[str]:
         lower = candidate.lower()
         if any(token in lower for token in ['search-alerts', 'municipality-guide', 'unsubscribe', 'cancel?']):
             continue
-        if 'sendgrid.net' in lower or 'immoscout24.ch' in lower:
+        if 'immoscout24.ch' in lower:
             candidate = candidate.rstrip('.,;')
             while candidate.endswith(')') and candidate.count(')') > candidate.count('('):
                 candidate = candidate[:-1]
@@ -189,15 +171,14 @@ def _parse_property_blocks(text: str) -> list[dict]:
 
 def _extract_listing_urls(text: str) -> list[str]:
     urls: list[str] = []
-    for raw_url in _extract_tracking_urls(text):
-        resolved = _canonicalize_immoscout_url(raw_url)
-        if _is_direct_listing_url(resolved):
-            urls.append(resolved)
+    for url in _extract_tracking_urls(text):
+        if _is_direct_listing_url(url):
+            urls.append(url)
             continue
 
         nested_listing = re.search(
             r'https?://(?:www\.)?immoscout24\.ch/(?:buy|rent)/\d+',
-            unquote(resolved),
+            unquote(url),
             re.IGNORECASE,
         )
         if nested_listing:
