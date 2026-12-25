@@ -17,12 +17,10 @@ This project reads apartment alerts from email, extracts the listing details, an
 - `src/housing_monitor/email_ingestion/archives.py`: index of processed emails
 - `src/housing_monitor/dashboard.py`: dashboard generation
 - `src/housing_monitor/pipeline.py`: main processing flow
-- `run_pipeline.py`: script to run the pipeline manually
 - `config.yaml`: mailbox and storage settings
 - `data/artifacts/listings.json`: saved listing data
 - `data/artifacts/processed_messages.json`: processed email index
 - `data/artifacts/dashboard.html`: generated dashboard
-- `data/sources.csv`: configured listing sources
 - `data/email_training_set/`: parser training samples and expected outputs
 
 ## Setup
@@ -42,10 +40,10 @@ Copy `.env.example` to `.env` and fill in your address and a Gmail app password.
 poetry run housing-monitor
 ```
 
-The pipeline generates `data/artifacts/dashboard.html` with price/surface and price/room charts, a schematic Lausanne map, summary histograms, and an all-listings table. The dashboard is self-contained and can be opened directly as a `file://` URL without network access. The map is a fixed illustration rather than a street map; locations inferred from Lausanne postcodes are approximate, while exact coordinates are used when available. Listing links remain clickable and need internet only when opened.
+The pipeline generates `data/artifacts/dashboard.html` with price/surface and price/room charts, a schematic map, summary histograms (drawn with Plotly), and an all-listings table. The dashboard is self-contained and can be opened directly as a `file://` URL without network access. The map is a fixed illustration rather than a street map; locations inferred from Lausanne postcodes are approximate, while exact coordinates are used when available. Click a point to open its listing; links need internet only when opened.
 
 ### How listings are identified
-Sites are kept separate, so a flat advertised on two sites appears twice. Within a site, a listing is identified by address, rooms and surface. Without a surface, the site's own listing ID is used, or else address, rooms and title.
+Sites are kept separate, so a flat advertised on two sites appears twice. Within a site, a listing is identified by the site's own listing ID when the link contains one. If either alert has no ID, address, rooms and surface are compared instead, or address, rooms and title when there is no surface.
 
 ### Rebuilding the data
 Emails are not stored locally; Gmail is the only source. To rebuild everything (for example after a parser fix or a filter change), set `unread_only: false`, move `listings.json` and `processed_messages.json` out of `data/artifacts/`, and run again. Alerts deleted from Gmail cannot be recovered. An email that fails or contains no listing is retried on the next run.
