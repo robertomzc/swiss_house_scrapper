@@ -1,4 +1,5 @@
 import re
+from datetime import datetime, timedelta, timezone
 
 from housing_monitor.dashboard import generate_dashboard, summarize_listings
 
@@ -63,7 +64,6 @@ def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listin
     assert "Latest entry" not in html
     assert "Recent listings" not in html
     assert "<h2>Highlights</h2>" not in html
-    assert "Active listings" in html
     assert "Source mix" in html
     assert not re.search(r"<script\b[^>]*\bsrc\s*=", html, re.IGNORECASE)
     assert not re.search(r"<link\b[^>]*\bhref\s*=", html, re.IGNORECASE)
@@ -167,3 +167,47 @@ def test_summary_values_remain_available():
     assert summary["median_price_chf"] == 750000
     assert summary["average_rooms"] == 3
     assert summary["average_surface_m2"] == 75
+
+
+def test_price_per_m2_uses_only_listings_with_both_values():
+    summary = summarize_listings([
+        {"price": 1000000, "surface_m2": None},
+        {"price": 500000, "surface_m2": 100},
+        {"price": None, "surface_m2": 50},
+    ])
+
+    assert summary["price_per_m2"] == 5000
+
+
+def test_room_bands_do_not_overlap_and_are_shown_in_order(tmp_path):
+    listings = [{"rooms": rooms} for rooms in (1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 7)]
+    output = tmp_path / "dashboard.html"
+
+    _, summary = generate_dashboard(listings, str(output))
+
+    assert summary["room_bands"] == {"< 2": 1, "2 - 2.5": 2, "3 - 3.5": 2, "4 - 4.5": 2, "5+": 2}
+    html = output.read_text(encoding="utf-8")
+    positions = [html.index(f"<span>{label}</span>") for label in ("&lt; 500k", "500k - 1.0M", "1.0M - 1.5M", "&gt; 1.5M")]
+    assert positions == sorted(positions)
+
+
+def test_price_falls_back_to_the_last_known_one():
+    summary = summarize_listings([{"observations": [{"price": 900000}, {"price": None}]}])
+
+    assert summary["average_price_chf"] == 900000
+
+
+def test_days_since_last_seen_replaces_the_active_column(tmp_path):
+    output = tmp_path / "dashboard.html"
+    three_days_ago = datetime.now(timezone.utc) - timedelta(days=3, hours=1)
+
+    generate_dashboard(
+        [{"title": "Seen", "last_seen": three_days_ago.isoformat()}, {"title": "Unknown"}],
+        str(output),
+    )
+    html = output.read_text(encoding="utf-8")
+
+    assert "<th>Days since last seen</th>" in html
+    assert '<td class="days-since-seen">3</td>' in html
+    assert '<td class="days-since-seen">-</td>' in html
+    assert "Active" not in html

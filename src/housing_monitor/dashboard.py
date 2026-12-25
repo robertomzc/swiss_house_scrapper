@@ -4,13 +4,14 @@ import json
 import math
 import re
 from collections import Counter
+from datetime import datetime, timezone
 from html import escape, unescape
 from pathlib import Path
 from statistics import mean, median
 from typing import Any, Iterable
 from urllib.parse import urlsplit
 
-from housing_monitor.email_ingestion.model import extract_npa
+from housing_monitor.email_ingestion.model import _dt_from_iso, extract_npa
 
 
 _POSTCODE_CENTERS = {
@@ -80,7 +81,6 @@ _LISTING_FIELDS = (
     ("Longitude", "lng"),
     ("First seen", "first_seen"),
     ("Last seen", "last_seen"),
-    ("Active", "is_active"),
     ("External ID", "external_id"),
     ("Property key", "property_key"),
 )
@@ -100,13 +100,9 @@ def _as_listing_records(entries: Iterable[Any]) -> list[dict[str, Any]]:
 
 
 def _price_for(record: dict[str, Any]) -> float | None:
-    obs = record.get("observations") or []
-    if obs:
-        last_obs = obs[-1]
-        if isinstance(last_obs, dict):
-            price = last_obs.get("price")
-            if price is not None:
-                return float(price)
+    for obs in reversed(record.get("observations") or []):
+        if isinstance(obs, dict) and obs.get("price") is not None:
+            return float(obs["price"])
     for key in ("current_price", "price_chf", "price"):
         value = record.get(key)
         if value is not None:
@@ -127,6 +123,13 @@ def _surface_for(record: dict[str, Any]) -> float | None:
         if value is not None:
             return float(value)
     return None
+
+
+def _days_since_last_seen(record: dict[str, Any]) -> int | None:
+    last_seen = record.get("last_seen")
+    if not last_seen:
+        return None
+    return max((datetime.now(timezone.utc) - _dt_from_iso(last_seen)).days, 0)
 
 
 def _listing_url(record: dict[str, Any]) -> str | None:
@@ -247,7 +250,6 @@ def summarize_listings(listings: Any, alert_count: int | None = None) -> dict[st
             return {
                 "alert_count": alert_count or 0,
                 "total_listings": 0,
-                "active_listings": 0,
                 "average_price_chf": None,
                 "median_price_chf": None,
                 "average_rooms": None,
@@ -268,6 +270,12 @@ def summarize_listings(listings: Any, alert_count: int | None = None) -> dict[st
     valid_rooms = [value for value in (_rooms_for(record) for record in records) if value is not None]
     valid_surface = [value for value in (_surface_for(record) for record in records) if value is not None]
 
+    prices_per_m2 = [
+        price / surface
+        for price, surface in ((_price_for(record), _surface_for(record)) for record in records)
+        if price is not None and surface
+    ]
+
     by_source = Counter()
     for record in records:
         key = str(record.get("source_site") or record.get("source") or "unknown")
@@ -277,19 +285,17 @@ def summarize_listings(listings: Any, alert_count: int | None = None) -> dict[st
         valid_prices,
         [("< 500k", 0, 500000), ("500k - 1.0M", 500000, 1000000), ("1.0M - 1.5M", 1000000, 1500000), ("> 1.5M", 1500000, None)],
     )
-    room_bands = _band_distribution(valid_rooms, [("< 2 rooms", 0, 2), ("2 - 3 rooms", 2, 4), ("3 - 4 rooms", 3, 5), ("> 4 rooms", 4, None)])
+    room_bands = _band_distribution(valid_rooms, [("< 2", 0, 2), ("2 - 2.5", 2, 3), ("3 - 3.5", 3, 4), ("4 - 4.5", 4, 5), ("5+", 5, None)])
     surface_bands = _band_distribution(valid_surface, [("< 40 m²", 0, 40), ("40 - 60 m²", 40, 60), ("60 - 90 m²", 60, 90), ("> 90 m²", 90, None)])
 
     summary = {
         "alert_count": alert_count if alert_count is not None else len(records),
         "total_listings": len(records),
-        "active_listings": sum(1 for record in records if record.get("is_active", True)),
         "average_price_chf": round(mean(valid_prices), 2) if valid_prices else None,
         "median_price_chf": round(median(valid_prices), 2) if valid_prices else None,
         "average_rooms": round(mean(valid_rooms), 2) if valid_rooms else None,
         "average_surface_m2": round(mean(valid_surface), 2) if valid_surface else None,
-        "price_per_m2": round(mean([p / s for p, s in zip(valid_prices, valid_surface) if s and s > 0]), 2)
-        if valid_prices and valid_surface else None,
+        "price_per_m2": round(mean(prices_per_m2), 2) if prices_per_m2 else None,
         "by_source": dict(sorted(by_source.items())),
         "price_bands": price_bands,
         "room_bands": room_bands,
@@ -313,7 +319,7 @@ def _bar_chart(items: dict[str, int], max_value: int) -> str:
         return "<div class='empty'>No data</div>"
     width = max(max_value, 1)
     html = []
-    for label, value in sorted(items.items()):
+    for label, value in items.items():
         pct = (value / width) * 100 if width else 0
         html.append(
             f"<div class='bar-row'><span>{escape(label)}</span><div class='bar-track'><div class='bar-fill' style='width:{pct}%;'></div></div><strong>{value}</strong></div>"
@@ -539,6 +545,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
         address = str(record.get("address") or "-")
         url = _listing_url(record)
         details = _listing_details(record)
+        days_since_seen = _days_since_last_seen(record)
         tooltip = _listing_tooltip(record)
         title_cell = escape(title)
         if url:
@@ -556,7 +563,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
               <td>{price}</td>
               <td>{rooms}</td>
               <td>{surface}</td>
-              <td>{active}</td>
+              <td class="days-since-seen">{days_since_seen}</td>
               <td><details><summary>All details</summary><div class="listing-details">{details}</div></details></td>
             </tr>
             """.format(
@@ -567,7 +574,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
                 price=escape(f"{price:,.0f}" if price is not None else "-"),
                 rooms=escape(str(_rooms_for(record)) if _rooms_for(record) is not None else "-"),
                 surface=escape(str(_surface_for(record)) if _surface_for(record) is not None else "-"),
-                active="Yes" if record.get("is_active", True) else "No",
+                days_since_seen=days_since_seen if days_since_seen is not None else "-",
                 details=details or "<span class='empty'>No additional details</span>",
             )
         )
@@ -712,7 +719,6 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
       <div class="card"><small>Avg. rooms</small><strong>{summary['average_rooms'] if summary['average_rooms'] is not None else 'n/a'}</strong></div>
       <div class="card"><small>Avg. m²</small><strong>{summary['average_surface_m2'] if summary['average_surface_m2'] is not None else 'n/a'}</strong></div>
       <div class="card"><small>CHF / m²</small><strong>{summary['price_per_m2'] if summary['price_per_m2'] is not None else 'n/a'}</strong></div>
-      <div class="card"><small>Active listings</small><strong>{summary['active_listings']}</strong></div>
       <div class="card"><small>Source mix</small><strong>{len(summary['by_source'])}</strong></div>
     </div>
 
@@ -751,7 +757,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, alert_coun
       <div class="panel">
         <h2>All listings</h2>
         <div class="table-wrap"><table class="listing-table">
-          <thead><tr><th>Title / link</th><th>Source</th><th>Address</th><th>NPA</th><th>Price</th><th>Rooms</th><th>Surface (m²)</th><th>Active</th><th>Details</th></tr></thead>
+          <thead><tr><th>Title / link</th><th>Source</th><th>Address</th><th>NPA</th><th>Price</th><th>Rooms</th><th>Surface (m²)</th><th>Days since last seen</th><th>Details</th></tr></thead>
           <tbody>{''.join(rows) if rows else '<tr><td colspan="9">No listing data available.</td></tr>'}</tbody>
         </table></div>
       </div>
