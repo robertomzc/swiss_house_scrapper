@@ -131,6 +131,11 @@ def test_comparis_training_urls_match_listing_cards(sample):
         ('CHF 850,000.–', 850000),
         ('CHF 800 000', 800000),
         ('CHF 800\u202f000', 800000),
+        ('CHF 740,000', 740000),
+        ('CHF 950 000 110 m²', 950000),
+        ('CHF 1 190 000 117 m2', 1190000),
+        ("CHF 950'000 110,5 m²", 950000),
+        ('CHF 950 000 120 pièces', 950000),
     ],
 )
 def test_training_price_formats_parse_as_chf_integers(price_text, expected_price):

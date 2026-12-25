@@ -42,7 +42,7 @@ def _iter_listing_blocks(text: str) -> list[str]:
         current.append(stripped)
     if current:
         blocks.append('\n'.join(current))
-    cleaned = [block for block in blocks if any(token in block.lower() for token in ['CHF', 'room', 'lausanne', 'saint', 'morges', 'prilly'])]
+    cleaned = [block for block in blocks if any(token in block.lower() for token in ['chf', 'room', 'lausanne', 'saint', 'morges', 'prilly'])]
     cleaned = [block for block in cleaned if not any(token in block.lower() for token in ['your search subscription', 'all results', 'extend search subscription', 'delete search subscription'])]
     return [block for block in cleaned if not re.search(r'\b(?:new results in your search subscription|this is an automatically generated e-mail)\b', block, re.I)]
 

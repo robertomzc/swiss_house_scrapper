@@ -8,7 +8,12 @@ from typing import Optional
 from bs4 import BeautifulSoup
 
 URL_RE = re.compile(r'https?://[^\s<>"\']+', re.IGNORECASE)
-PRICE_RE = re.compile(r'(?:CHF|Fr\.?|€)\s*((?:\d{1,3}(?:[\s.,\'’\u202f]\d{3})+|\d{4,})(?:[.,]\d{1,2})?)', re.IGNORECASE)
+# In "CHF 950 000 110 m²" the last group is the surface, not part of the price.
+_NOT_A_UNIT = r'(?!\d|(?:[.,]\d+)?\s*(?:m\s*[²2]|sqm|square|pi[eèé]c|pcs|rooms?|zimmer|chambres?))'
+PRICE_RE = re.compile(
+    r"(?:CHF|Fr\.?|€)\s*((?:\d{1,3}(?:[\s.,'’\u202f]\d{3}" + _NOT_A_UNIT + r')+|\d{4,})(?:[.,]\d{1,2})?)',
+    re.IGNORECASE,
+)
 ROOMS_RE = re.compile(
     r'(\d+(?:[.,]\d+)?)\s*(?:Zimmer|rooms?|room|chambres?|pi(?:[èée]|c)?ces?)',
     re.IGNORECASE,
@@ -390,12 +395,13 @@ def _normalize_postcode_order(address: str) -> str:
 
 
 def detect_source_site(msg: EmailMessage) -> str:
-    source_text = f"{msg.get('From', '')} {msg.get('Subject', '')} {email_to_text(msg)}".lower()
-    for host, site_name in HOST_ALIASES.items():
-        if host in source_text:
-            return site_name
-    if 'properstar' in source_text:
-        return 'properstar'
+    # The sender decides; the body may mention other sites and only helps for forwarded emails.
+    sender = str(msg.get('From', '')).lower()
+    body = f"{msg.get('Subject', '')} {email_to_text(msg)}".lower()
+    for source_text in (sender, body):
+        for host, site_name in HOST_ALIASES.items():
+            if host in source_text:
+                return site_name
     return 'immoscout24'
 
 

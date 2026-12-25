@@ -52,7 +52,8 @@ def _message_observed_at(msg) -> datetime:
 
 
 def _should_keep_listing_entry(entry, listing_filter):
-    property_details = ('price', 'rooms', 'surface_m2', 'address')
+    # An address alone is not a listing (it is often the agency's own address).
+    property_details = ('price', 'rooms', 'surface_m2')
     if all(entry.get(field) is None for field in property_details):
         return False
 

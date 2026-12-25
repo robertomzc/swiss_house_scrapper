@@ -4,6 +4,7 @@ import re
 from dataclasses import asdict, dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Literal, Optional
+from urllib.parse import unquote
 
 
 def _normalize_text(value: Optional[str]) -> str:
@@ -22,6 +23,12 @@ def extract_npa(value: Optional[str]) -> Optional[int]:
         value,
     )
     return int(match.group(1)) if match else None
+
+
+def listing_id_from_url(url: Optional[str]) -> Optional[str]:
+    """Return the site's own listing ID when the link contains one."""
+    match = re.search(r"/(?:listing|buy|rent)/(\d+)", unquote(url or ""), re.IGNORECASE)
+    return match.group(1) if match else None
 
 
 def _dt_from_iso(s: str) -> datetime:

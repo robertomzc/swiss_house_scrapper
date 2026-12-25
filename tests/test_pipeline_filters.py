@@ -54,6 +54,13 @@ def test_listing_entry_filter_rejects_all_missing_property_details():
     )
 
 
+def test_listing_entry_filter_rejects_address_without_any_other_detail():
+    assert not pipeline._should_keep_listing_entry(
+        {'price': None, 'rooms': None, 'surface_m2': None, 'address': '42 SA - Rue de Lausanne'},
+        {},
+    )
+
+
 def test_listing_entry_filter_keeps_partial_data_within_default_bounds():
     assert pipeline._should_keep_listing_entry({'price': None, 'rooms': 2}, {})
     assert pipeline._should_keep_listing_entry(
@@ -89,7 +96,6 @@ def test_process_message_skips_rejected_entries_before_upsert(monkeypatch):
     ]
     upserted = []
 
-    monkeypatch.setattr(pipeline, 'mark_message_processed', lambda *args, **kwargs: (True, {}))
     monkeypatch.setattr(pipeline, 'parse_email', lambda message: entries)
     monkeypatch.setattr(
         pipeline,

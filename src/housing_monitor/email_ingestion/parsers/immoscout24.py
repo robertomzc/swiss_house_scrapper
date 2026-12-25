@@ -7,12 +7,10 @@ from typing import Optional
 from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
 
-from .common import email_to_text, extract_address, extract_price, extract_rooms, extract_surface, find_urls, split_listing_blocks
+from .common import email_to_text, extract_address, extract_price, extract_rooms, extract_surface, split_listing_blocks
+from ..model import listing_id_from_url
 
 URL_RE = re.compile(r'https?://[^\s<>"\']+', re.IGNORECASE)
-PRICE_RE = re.compile(r'CHF\s*([\d\s\.",\']+)', re.IGNORECASE)
-ROOMS_RE = re.compile(r'(\d+(?:[.,]\d+)?)\s*(?:Zimmer|rooms|room)', re.IGNORECASE)
-SURFACE_RE = re.compile(r'(\d+(?:[.,]\d+)?)\s*(?:m²|m2|sqm|square\s*meters|surface)', re.IGNORECASE)
 ADDRESS_RE = re.compile(r'^(?:[A-Za-zÀ-ÖØ-öø-ÿ][^\n]*?,\s*\d{4}\s+[A-Za-zÀ-ÖØ-öø-ÿ][^\n]*|\d{4}\s+[A-Za-zÀ-ÖØ-öø-ÿ][^\n]*)$')
 BLOCK_STOP_TOKENS = (
     'search criteria',
@@ -23,31 +21,6 @@ BLOCK_STOP_TOKENS = (
     'looking for a new tenant?',
     'what is the population of lausanne?',
 )
-
-
-def _normalize_number(value: str) -> float:
-    s = value.strip()
-    s = s.replace("'", "").replace(" ", "")
-    s = s.replace('CHF', '').replace('Fr', '').replace('–', '').replace('€', '')
-    if not s:
-        return 0.0
-    if ',' in s and '.' in s:
-        if s.rfind(',') > s.rfind('.'):
-            s = s.replace('.', '').replace(',', '.')
-        else:
-            s = s.replace(',', '')
-    elif ',' in s:
-        if s.count(',') > 1:
-            s = s.replace(',', '')
-        else:
-            s = s.replace(',', '.')
-    elif '.' in s and s.count('.') > 1:
-        s = s.replace('.', '')
-    try:
-        return float(s)
-    except ValueError:
-        cleaned = re.sub(r'[^0-9.]', '', s)
-        return float(cleaned) if cleaned else 0.0
 
 
 def _strip_html(raw: str) -> str:
@@ -160,22 +133,10 @@ def _extract_address_from_text(text: str) -> Optional[str]:
 
 
 def _extract_values_for_block(block: str) -> dict:
-    price = None
-    rooms = None
-    surface = None
+    price = extract_price(block)
+    rooms = extract_rooms(block)
+    surface = extract_surface(block)
     address = _extract_address_from_text(block) or extract_address(block)
-    match = PRICE_RE.search(block)
-    if match:
-        raw = match.group(1)
-        price = int(float(_normalize_number(raw)))
-
-    room_match = ROOMS_RE.search(block)
-    if room_match:
-        rooms = float(room_match.group(1).replace(',', '.'))
-
-    surface_match = SURFACE_RE.search(block)
-    if surface_match:
-        surface = float(surface_match.group(1).replace(',', '.'))
 
     if not address:
         lines = [line.strip() for line in block.splitlines() if line.strip()]
@@ -241,7 +202,11 @@ def _extract_listing_urls(text: str) -> list[str]:
         )
         if nested_listing:
             urls.append(nested_listing.group(0))
-    return urls
+    # Links are matched to listings by position, so each listing may only count once.
+    unique: dict[str | None, str] = {}
+    for url in urls:
+        unique.setdefault(listing_id_from_url(url), url)
+    return list(unique.values())
 
 
 def parse_email(msg: EmailMessage) -> list[dict]:
@@ -268,9 +233,4 @@ def parse_email(msg: EmailMessage) -> list[dict]:
     return entries
 
 
-__all__ = ['parse_email', 'ImmoScout24EmailParser']
-
-
-class ImmoScout24EmailParser:
-    def parse(self, msg: EmailMessage) -> list[dict]:
-        return parse_email(msg)
+__all__ = ['parse_email']

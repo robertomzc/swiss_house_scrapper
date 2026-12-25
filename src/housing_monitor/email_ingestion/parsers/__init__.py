@@ -1,6 +1,7 @@
 """Parsers for inbound listing email alerts."""
 
 import re
+from collections import Counter
 
 from .comparis import parse_email as parse_comparis_email
 from .common import (
@@ -152,7 +153,11 @@ def parse_email(msg):
     source = detect_source_site(msg)
     parser = PARSER_MAP.get(source, parse_immoscout_email)
     entries = parser(msg)
+    url_counts = Counter(entry.get('url') for entry in entries)
     for entry in entries:
+        if url_counts[entry.get('url')] > 1:
+            # A text fallback gave several listings the same link: no link beats a wrong one.
+            entry['url'] = None
         if entry.get('npa') is None:
             entry['npa'] = extract_npa(entry.get('address'))
     return entries
