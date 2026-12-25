@@ -18,7 +18,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 load_dotenv()
 
-from housing_monitor.email_ingestion.archives import mark_message_processed, load_processed_messages
+from housing_monitor.email_ingestion.archives import (
+    load_processed_messages,
+    mark_message_processed,
+    message_key,
+    save_processed_messages,
+)
 from housing_monitor.email_ingestion.imap_client import fetch_messages
 from housing_monitor.email_ingestion.parsers import parse_email
 from housing_monitor.email_ingestion.model import Listing, Observation
@@ -70,27 +75,14 @@ def _should_keep_listing_entry(entry, listing_filter):
     return True
 
 
-def _process_message(
-    msg,
-    listings,
-    seen_index,
-    archive_dir='data/artifacts/email_archive',
-    processed_path='data/artifacts/processed_messages.json',
-    listing_filter=None,
-):
-    key = msg.get('Message-ID') or msg.get('Subject') or str(msg.as_bytes()[:128])
-    if key in seen_index:
-        return 0
-
-    created, meta = mark_message_processed(msg, archive_dir=archive_dir, processed_path=processed_path)
-    if created:
-        seen_index[key] = meta
-    else:
+def _process_message(msg, listings, seen_index, listing_filter=None):
+    if message_key(msg) in seen_index:
         return 0
 
     parsed_entries = parse_email(msg)
     if not parsed_entries:
-        print('Skipped a message — could not parse')
+        # Not marked as processed, so a later parser fix can still pick it up.
+        print(f"Skipped a message — no listings found: {msg.get('Subject')}")
         return 0
 
     observed_at = _message_observed_at(msg)
@@ -128,6 +120,7 @@ def _process_message(
         print(f'Upserted: {listing.title} | source={source_site} | price={price} | rooms={rooms} | surface={surface} | email_date={observed_at.date()}')
         processed_entries += 1
 
+    mark_message_processed(msg, seen_index)
     return processed_entries
 
 
@@ -136,7 +129,6 @@ def main():
     label = cfg.get('gmail_label', 'Lausanne Housing')
     data_path = cfg.get('data_path', 'data/artifacts/listings.json')
     imap_host = cfg.get('imap_host', 'imap.gmail.com')
-    archive_dir = cfg.get('email_archive_dir', 'data/artifacts/email_archive')
     processed_path = cfg.get('processed_messages_path', 'data/artifacts/processed_messages.json')
     unread_only = cfg.get('unread_only', True)
 
@@ -153,18 +145,21 @@ def main():
     print(f'Found {len(msgs)} {mode_label} messages in label "{label}"')
 
     total_items = 0
-    for msg in msgs:
-        total_items += _process_message(
-            msg,
-            listings,
-            seen_index,
-            archive_dir=archive_dir,
-            processed_path=processed_path,
-            listing_filter=cfg.get('listing_filter'),
-        )
+    for msg in sorted(msgs, key=_message_observed_at):
+        try:
+            total_items += _process_message(
+                msg,
+                listings,
+                seen_index,
+                listing_filter=cfg.get('listing_filter'),
+            )
+        except Exception as error:
+            print(f"Failed to process a message, will retry next run: {msg.get('Subject')} ({error!r})")
 
     os.makedirs(os.path.dirname(data_path) or '.', exist_ok=True)
+    # Listings first: a crash in between only means re-reading emails, never losing them.
     save_listings(listings, data_path)
+    save_processed_messages(seen_index, processed_path)
 
     dashboard_path = cfg.get('dashboard_path', 'data/artifacts/dashboard.html')
     generated_dashboard, _ = generate_dashboard(listings, output_path=dashboard_path, alert_count=total_items)

@@ -20,7 +20,6 @@ This project reads apartment alerts from email, extracts the listing details, an
 - `run_pipeline.py`: script to run the pipeline manually
 - `config.yaml`: mailbox and storage settings
 - `data/artifacts/listings.json`: saved listing data
-- `data/artifacts/email_archive/`: archived source emails
 - `data/artifacts/processed_messages.json`: processed email index
 - `data/artifacts/dashboard.html`: generated dashboard
 - `data/sources.csv`: configured listing sources

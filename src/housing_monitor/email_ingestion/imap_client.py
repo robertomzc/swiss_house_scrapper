@@ -17,13 +17,12 @@ def fetch_messages(host: str, username: str, password: str, label: str, unread_o
         if typ != 'OK':
             typ, _ = mailbox.select(label, readonly=True)
         if typ != 'OK':
-            mailbox.logout()
-            return []
+            raise RuntimeError(f'Could not open the mail label "{label}"')
 
         search_criteria = 'UNSEEN' if unread_only else 'ALL'
         typ, data = mailbox.search(None, search_criteria)
         if typ != 'OK':
-            return []
+            raise RuntimeError(f'Could not search the mail label "{label}"')
 
         messages: List[email.message.EmailMessage] = []
         for num in data[0].split():

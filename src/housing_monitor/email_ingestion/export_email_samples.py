@@ -27,7 +27,7 @@ def export_email_samples(label: str, output_dir: str, host: str, username: str, 
         sender = msg.get('From', 'unknown').replace('@', '_at_')
         subject = msg.get('Subject', 'no_subject')
         filename = f"{index + 1:03d}_{source}_{_safe_name(sender)}_{_safe_name(subject)}.eml"
-        save_email_message(msg, output_dir, source_site=source, filename=filename)
+        save_email_message(msg, output_dir, filename)
 
     return counts
 

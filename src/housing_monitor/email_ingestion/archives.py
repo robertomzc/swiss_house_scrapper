@@ -8,8 +8,8 @@ from email.message import EmailMessage
 from typing import Any
 
 from housing_monitor.email_ingestion.parsers.common import detect_source_site
+from housing_monitor.email_ingestion.storage import _atomic_write
 
-DEFAULT_ARCHIVE_DIR = 'data/artifacts/email_archive'
 DEFAULT_PROCESSED_PATH = 'data/artifacts/processed_messages.json'
 
 
@@ -21,21 +21,10 @@ def message_key(msg: EmailMessage) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def safe_site_name(site_name: str | None) -> str:
-    candidate = (site_name or 'unknown').strip().lower()
-    cleaned = ''.join(ch if ch.isalnum() or ch in {'-', '_'} else '_' for ch in candidate)
-    return cleaned or 'unknown'
-
-
-def save_email_message(msg: EmailMessage, target_dir: str, *, source_site: str | None = None, filename: str | None = None) -> str:
-    """Persist a raw email message to disk using a consistent filename strategy."""
+def save_email_message(msg: EmailMessage, target_dir: str, filename: str) -> str:
+    """Write a raw email to disk; used only by the manual sample export."""
     os.makedirs(target_dir, exist_ok=True)
-    safe_name = safe_site_name(source_site or detect_source_site(msg))
-    chosen_name = filename or f'{message_key(msg)}.eml'
-    if not chosen_name.lower().endswith('.eml'):
-        chosen_name = f'{chosen_name}.eml'
-
-    target_path = os.path.join(target_dir, chosen_name)
+    target_path = os.path.join(target_dir, filename)
     with open(target_path, 'wb') as handle:
         handle.write(msg.as_bytes())
     return target_path
@@ -55,34 +44,18 @@ def load_processed_messages(path: str = DEFAULT_PROCESSED_PATH) -> dict[str, dic
 
 
 def save_processed_messages(index: dict[str, dict[str, Any]], path: str = DEFAULT_PROCESSED_PATH) -> None:
-    directory = os.path.dirname(path) or '.'
-    os.makedirs(directory, exist_ok=True)
-    with open(path, 'w', encoding='utf-8') as handle:
-        json.dump(index, handle, indent=2, sort_keys=True)
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    _atomic_write(path, json.dumps(index, indent=2, sort_keys=True))
 
 
-def archive_email_message(msg: EmailMessage, archive_dir: str = DEFAULT_ARCHIVE_DIR, source_site: str | None = None) -> str:
-    site_name = safe_site_name(source_site or detect_source_site(msg))
-    archive_root = os.path.join(archive_dir, site_name)
-    return save_email_message(msg, archive_root, source_site=site_name, filename=f'{message_key(msg)}.eml')
-
-
-def mark_message_processed(msg: EmailMessage, archive_dir: str = DEFAULT_ARCHIVE_DIR, processed_path: str = DEFAULT_PROCESSED_PATH) -> tuple[bool, dict[str, Any]]:
+def mark_message_processed(msg: EmailMessage, processed: dict[str, dict[str, Any]]) -> None:
+    """Record a message in the in-memory index; the caller saves the index."""
     key = message_key(msg)
-    processed = load_processed_messages(processed_path)
-    if key in processed:
-        return False, processed[key]
-
-    source_site = detect_source_site(msg)
-    archive_path = archive_email_message(msg, archive_dir=archive_dir, source_site=source_site)
     processed[key] = {
         'message_id': key,
-        'source_site': source_site,
-        'archive_path': archive_path,
+        'source_site': detect_source_site(msg),
         'subject': msg.get('Subject'),
         'from': msg.get('From'),
         'date': msg.get('Date'),
         'processed_at': datetime.now(timezone.utc).isoformat(),
     }
-    save_processed_messages(processed, processed_path)
-    return True, processed[key]
