@@ -8,10 +8,10 @@
     "commune": "Rue",
     "rooms": 5.0,
     "surface_m2": 125,
-    "first_seen": "2026-10-25",
+    "first_seen": "2026-10-24",
     "observations": [
       {
-        "observed_at": "2026-10-25 - 00:00:00",
+        "observed_at": "2026-10-24 - 03:01:00",
         "price": 1200000,
         "kind": "new",
         "source": "lookmove"
@@ -27,10 +27,10 @@
     "commune": "Syens",
     "rooms": 4.0,
     "surface_m2": 107,
-    "first_seen": "2026-10-25",
+    "first_seen": "2026-10-24",
     "observations": [
       {
-        "observed_at": "2026-10-25 - 00:00:00",
+        "observed_at": "2026-10-24 - 03:01:00",
         "price": 780000,
         "kind": "new",
         "source": "lookmove"
@@ -46,10 +46,10 @@
     "commune": "Lutry",
     "rooms": 9.0,
     "surface_m2": 300,
-    "first_seen": "2026-10-25",
+    "first_seen": "2026-10-24",
     "observations": [
       {
-        "observed_at": "2026-10-25 - 00:00:00",
+        "observed_at": "2026-10-24 - 03:01:00",
         "price": null,
         "kind": "new",
         "source": "lookmove"
@@ -65,10 +65,10 @@
     "commune": "Sullens",
     "rooms": 5.0,
     "surface_m2": 150,
-    "first_seen": "2026-10-25",
+    "first_seen": "2026-10-24",
     "observations": [
       {
-        "observed_at": "2026-10-25 - 00:00:00",
+        "observed_at": "2026-10-24 - 03:01:00",
         "price": 750000,
         "kind": "new",
         "source": "lookmove"
@@ -84,10 +84,10 @@
     "commune": "Bussigny",
     "rooms": 6.0,
     "surface_m2": 791,
-    "first_seen": "2026-10-25",
+    "first_seen": "2026-10-24",
     "observations": [
       {
-        "observed_at": "2026-10-25 - 00:00:00",
+        "observed_at": "2026-10-24 - 03:01:00",
         "price": null,
         "kind": "new",
         "source": "lookmove"
