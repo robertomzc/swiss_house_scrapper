@@ -22,22 +22,13 @@ SURFACE_RE = re.compile(r'(\d+(?:[.,]\d+)?)\s*(?:m(?:\s*[²2])|m2|m²|sqm|square
 ADDRESS_RE = re.compile(r'\b\d{4}\s+[A-Za-zÀ-ÖØ-öø-ÿ][^\n]*\b')
 ADDRESS_PATH_RE = re.compile(r'(?i)(?:\b\d{4}\s+[A-Za-zÀ-ÖØ-öø-ÿ][^\n]*|(?:[A-Za-zÀ-ÖØ-öø-ÿ][^\n]*?(?:avenue|rue|route|chemin|boulevard|place|square|allée|allee|impasse|quai|voie|street|road)[^\n]*?(?:\d{1,5}(?:\s*,\s*\d{4})?)))')
 
+# Matched as part of the address, so "comparis.ch" also covers "links.comparis.ch".
 HOST_ALIASES = {
     'immoscout24.ch': 'immoscout24',
-    'tracking.notification.immoscout24.ch': 'immoscout24',
     'immobilier.ch': 'immobilier',
-    'brevo.immobilier.ch': 'immobilier',
     'lookmove.ch': 'lookmove',
-    'email.support.lookmove.ch': 'lookmove',
     'comparis.ch': 'comparis',
-    'en.comparis.ch': 'comparis',
-    'links.comparis.ch': 'comparis',
     'newhome.ch': 'newhome',
-    'r.mailing.newhome.ch': 'newhome',
-    'poperstar.ch': 'properstar',
-    'poperstar.com': 'properstar',
-    'properstar.com': 'properstar',
-    'properstar.ch': 'properstar',
     'properstar': 'properstar',
     'poperstar': 'properstar',
 }

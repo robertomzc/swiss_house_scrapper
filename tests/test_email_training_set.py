@@ -3,17 +3,20 @@ import re
 from collections import Counter
 from email import policy
 from email.parser import BytesParser
+from html import unescape
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 
 import housing_monitor.email_ingestion.parsers as email_parsers
-from housing_monitor.email_ingestion.parsers import parse_email
+from housing_monitor.email_ingestion.parsers import immobilier, parse_email
 from housing_monitor.email_ingestion.parsers.common import (
     email_to_text,
     extract_address,
     extract_price,
 )
+from housing_monitor.pipeline import _message_observed_at
 
 
 TRAINING_SET = Path(__file__).parents[1] / 'data' / 'email_training_set'
@@ -79,10 +82,28 @@ def test_training_listing_count_and_numeric_fields_match_expected(email_path):
     assert actual_signatures == expected_signatures
 
 
+@pytest.mark.parametrize('email_path', EMAIL_SAMPLES, ids=lambda path: path.name)
+def test_training_dates_and_links_match_the_email(email_path):
+    expected = json.loads(email_path.with_suffix('.expected.json').read_text(encoding='utf-8'))
+    message = BytesParser(policy=policy.default).parsebytes(email_path.read_bytes())
+
+    sent_at = _message_observed_at(message).astimezone(ZoneInfo('Europe/Zurich'))
+    for listing in expected:
+        assert listing['first_seen'] == f'{sent_at:%Y-%m-%d}'
+        assert [obs['observed_at'] for obs in listing['observations']] == [f'{sent_at:%Y-%m-%d - %H:%M:00}']
+
+    # A listing has several tracking links, so the parser may pick another one than the expected file.
+    content = unescape(''.join(part.get_content() for part in message.walk() if not part.is_multipart()))
+    for listings in (expected, parse_email(message)):
+        urls = [listing['url'] for listing in listings]
+        assert all(url in content for url in urls)
+        assert len(set(urls)) == len(urls)
+
+
 def test_immobilier_text_fallback_can_find_listing_urls(monkeypatch):
     email_path = TRAINING_SET / 'immobilier' / 'immobilier_001.eml'
     message = BytesParser(policy=policy.default).parsebytes(email_path.read_bytes())
-    monkeypatch.setattr(email_parsers, '_parse_immobilier_html', lambda _msg: [])
+    monkeypatch.setattr(immobilier, '_parse_html_listings', lambda _msg: [])
 
     parsed = parse_email(message)
 

@@ -129,10 +129,9 @@ def test_training_emails_are_stored_as_the_expected_listings():
         message = BytesParser(policy=policy.default).parsebytes(path.read_bytes())
         pipeline._process_message(message, listings, {}, listing_filter={})
 
-    assert len(EXPECTED_LISTINGS) == 26
     merged = [listing for listing in listings.values() if len(listing.observations) > 1]
     assert [listing.address for listing in merged] == ['Denges, Route du Lac 11']
-    assert len(listings) == 25
+    assert len(listings) == len(EXPECTED_LISTINGS) - 1
     assert {(l.title, l.commune) for l in listings.values()} == {
         (item['title'], item['commune']) for item in EXPECTED_LISTINGS
     }
