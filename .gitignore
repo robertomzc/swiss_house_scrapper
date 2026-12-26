@@ -2,7 +2,6 @@
 .pytest_cache/
 __pycache__/
 *.env
-data/artifacts/email_archive/
 data/artifacts/dashboard.html
 data/artifacts/listings.json
 data/artifacts/gone_listings.json
