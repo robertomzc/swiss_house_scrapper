@@ -109,6 +109,11 @@ _COMMUNE_POSTCODES = {
     "villars-ste-croix": "1029",
 }
 
+_DEFAULT_COMMUNE = "lausanne"
+
+# Distance chart id -> the point value on its vertical axis.
+_DISTANCE_CHARTS = {"price-distance-chart": "price", "sqm-distance-chart": "pricePerM2"}
+
 # Rough background sketch for the map, as (longitude, latitude), simplified from swisstopo and BAFU outlines.
 # North shore of Lake Geneva, west to east.
 _LAKE_SHORE = (
@@ -291,6 +296,30 @@ def _map_location(record: dict[str, Any], index: int) -> tuple[float, float, str
     latitude += math.sin(angle) * radius
     longitude += math.cos(angle) * radius / math.cos(math.radians(latitude))
     return latitude, longitude, f"Approximate center of postal code {postcode}"
+
+
+def _distance_km(start: tuple[float, float], end: tuple[float, float]) -> float:
+    """Return the straight-line (great-circle) distance between two (latitude, longitude) pairs."""
+    lat1, lng1, lat2, lng2 = map(math.radians, (*start, *end))
+    a = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lng2 - lng1) / 2) ** 2
+    return 2 * 6371.0088 * math.asin(math.sqrt(a))
+
+
+def _distance_to_commune(point: dict[str, Any], commune: str) -> float:
+    center = _POSTCODE_CENTERS[_COMMUNE_POSTCODES[commune]]
+    return round(_distance_km(center, (point["lat"], point["lng"])), 2)
+
+
+def _chart_distances(points: list[dict[str, Any]]) -> dict[str, dict[str, list[float]]]:
+    """Return the distances to every commune, in the order each distance chart draws its points."""
+    distances = {}
+    for chart_id, y_key in _DISTANCE_CHARTS.items():
+        drawn = [point for point in points if point[y_key] is not None]
+        if drawn:
+            distances[chart_id] = {
+                commune: [_distance_to_commune(point, commune) for point in drawn] for commune in _COMMUNE_POSTCODES
+            }
+    return distances
 
 
 def _listing_details(record: dict[str, Any]) -> str:
@@ -579,13 +608,9 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
         map_location = _map_location(record, index)
         if map_location is not None:
             latitude, longitude, _ = map_location
-            map_data.append(
-                {
-                    **point,
-                    "lat": latitude,
-                    "lng": longitude,
-                }
-            )
+            located_point = {**point, "lat": latitude, "lng": longitude}
+            located_point["distance"] = _distance_to_commune(located_point, _DEFAULT_COMMUNE)
+            map_data.append(located_point)
 
     price_chart = _bar_chart(summary["price_bands"], "price-bands-chart")
     room_chart = _bar_chart(summary["room_bands"], "room-bands-chart")
@@ -600,6 +625,17 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
     )
     sqm_surface_chart = _scatter_chart(
         chart_data, "surface", "pricePerM2", "Surface (m²)", "Price per m² (CHF)", "sqm-surface-chart", "#ea580c"
+    )
+    price_distance_chart = _scatter_chart(
+        map_data, "distance", "price", "Distance (km)", "Price (CHF)", "price-distance-chart", "#2563eb"
+    )
+    sqm_distance_chart = _scatter_chart(
+        map_data, "distance", "pricePerM2", "Distance (km)", "Price per m² (CHF)", "sqm-distance-chart", "#ea580c"
+    )
+    commune_options = "".join(
+        f'<option value="{commune}"{" selected" if commune == _DEFAULT_COMMUNE else ""}>'
+        f'{commune.title().replace("-Sur-", "-sur-")}</option>'
+        for commune in _COMMUNE_POSTCODES
     )
 
     html = f"""
@@ -674,6 +710,16 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
       </div>
     </div>
 
+    <p class="map-note">
+      <label for="distance-commune">Distance to</label>
+      <select id="distance-commune" autocomplete="off">{commune_options}</select>
+      Straight-line distance to the center of the commune's postal code, approximate for listings without exact coordinates. {unlocated_count} listings have no known location and are left out.
+    </p>
+    <div class="chart-grid">
+      <div class="panel"><h2>Price vs. distance</h2>{price_distance_chart}</div>
+      <div class="panel"><h2>Price per m² vs. distance</h2>{sqm_distance_chart}</div>
+    </div>
+
     <div class="two-up">
       <div class="panel">
         <h2>Price bands</h2>
@@ -711,6 +757,12 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
         button.setAttribute('aria-selected', 'true');
         document.getElementById(button.getAttribute('aria-controls')).hidden = false;
       }});
+    }});
+    const chartDistances = {json.dumps(_chart_distances(map_data), ensure_ascii=False)};
+    document.getElementById('distance-commune').addEventListener('change', event => {{
+      for (const [chartId, distances] of Object.entries(chartDistances)) {{
+        Plotly.update(chartId, {{x: [distances[event.target.value]]}}, {{'xaxis.autorange': true}});
+      }}
     }});
   </script>
 </body>

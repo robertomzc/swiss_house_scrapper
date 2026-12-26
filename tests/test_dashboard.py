@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from plotly.offline import get_plotlyjs
 
-from housing_monitor.dashboard import generate_dashboard, summarize_listings
+from housing_monitor.dashboard import _distance_km, generate_dashboard, summarize_listings
 
 
 def page_without_plotly_library(path):
@@ -226,3 +226,52 @@ def test_days_since_last_seen_replaces_the_active_column(tmp_path):
     assert '<td class="days-since-seen">3</td>' in html
     assert '<td class="days-since-seen">-</td>' in html
     assert "Active" not in html
+
+
+def chart_distances(html):
+    return json.loads(re.search(r"const chartDistances = (\{.*\});", html).group(1))
+
+
+def test_distance_between_communes():
+    lausanne, renens = (46.520032, 6.630497), (46.535285, 6.589667)
+
+    assert _distance_km(lausanne, lausanne) == 0
+    assert abs(_distance_km(lausanne, renens) - 3.55) < 0.02
+
+
+def test_distance_charts_offer_every_commune_and_match_their_points(tmp_path):
+    output = tmp_path / "dashboard.html"
+    lausanne = {"lat": 46.520032, "lng": 6.630497}
+    renens = {"lat": 46.535285, "lng": 6.589667}
+
+    generate_dashboard(
+        [
+            {"title": "No price", "surface_m2": 50, **lausanne},
+            {"title": "No surface", "price": 500000, **lausanne},
+            {"title": "No location", "price": 600000, "surface_m2": 60},
+            {"title": "Complete", "price": 700000, "surface_m2": 70, **renens},
+        ],
+        str(output),
+    )
+    html = page_without_plotly_library(output)
+    distances = chart_distances(html)
+
+    assert html.count("<option ") == 10
+    assert '<option value="lausanne" selected>Lausanne</option>' in html
+    assert '<option value="préverenges">Préverenges</option>' in html
+    assert distances["price-distance-chart"]["lausanne"] == [0, 3.55]
+    assert distances["price-distance-chart"]["renens"] == [3.55, 0]
+    assert distances["sqm-distance-chart"]["renens"] == [0]
+    for chart_id, by_commune in distances.items():
+        data = re.search(rf'Plotly\.newPlot\(\s*"{chart_id}",\s*(\[.*?\]),\s*\{{"template"', html, re.S).group(1)
+        [trace] = json.loads(data)
+        assert trace["x"] == by_commune["lausanne"]
+        assert len(by_commune) == 10
+
+
+def test_distance_charts_without_located_listings(tmp_path):
+    output = tmp_path / "dashboard.html"
+
+    generate_dashboard([{"title": "No location", "price": 600000}], str(output))
+
+    assert chart_distances(page_without_plotly_library(output)) == {}

@@ -40,7 +40,7 @@ Copy `.env.example` to `.env` and fill in your address and a Gmail app password.
 poetry run housing-monitor
 ```
 
-The pipeline generates `data/artifacts/dashboard.html` with price/surface and price/room charts, a map of Lausanne, summary histograms (drawn with Plotly), and an all-listings table. The dashboard can be opened directly as a `file://` URL. It works offline; only listing links need internet. The map background is a rough built-in sketch of the lake and Lausanne. Locations inferred from a postcode or town name are approximate, while exact coordinates are used when available. Click a point to open its listing.
+The pipeline generates `data/artifacts/dashboard.html` with price/surface and price/room charts, a map of Lausanne, charts of price and price per m² against the straight-line distance to a commune chosen in a dropdown, summary histograms (drawn with Plotly), and an all-listings table. The dashboard can be opened directly as a `file://` URL. It works offline; only listing links need internet. The map background is a rough built-in sketch of the lake and Lausanne. Locations inferred from a postcode or town name are approximate, while exact coordinates are used when available. Click a point to open its listing.
 
 ### How listings are identified
 Sites are kept separate, so a flat advertised on two sites appears twice. Within a site, a listing is identified by the site's own listing ID when the link contains one. If either alert has no ID, address, rooms and surface are compared instead, or address, rooms and title when there is no surface.
