@@ -1,3 +1,4 @@
+import json
 from email.message import EmailMessage
 
 import pytest
@@ -133,3 +134,38 @@ def test_dashboard_counts_the_emails_read_in_the_last_run(run, tmp_path):
     assert new_emails() == '2'
     run(make_alert('<a@x>'), make_alert('<b@x>'), make_alert('<c@x>'))
     assert new_emails() == '1'
+
+
+def write_gone_file(tmp_path, content):
+    path = tmp_path / 'data' / 'artifacts' / 'gone_listings.json'
+    path.write_text(content, encoding='utf-8')
+
+
+def test_gone_listing_leaves_the_dashboard_until_a_newer_alert(run, tmp_path):
+    def dashboard_total():
+        html = (tmp_path / 'data' / 'artifacts' / 'dashboard.html').read_text(encoding='utf-8')
+        return html.split('Unique listings</small><strong>')[1].split('<')[0]
+
+    alert = make_alert('<a@x>')
+    listings, _ = run(alert)
+    key = next(iter(listings))
+    write_gone_file(tmp_path, json.dumps({key: '2026-10-21T10:00:00.000Z', 'unknown': '2026-10-21T10:00:00.000Z'}))
+
+    listings, _ = run(alert)
+    assert [listing.is_active for listing in listings.values()] == [False]
+    assert dashboard_total() == '0'
+
+    listings, _ = run(alert, make_alert('<b@x>', date='Thu, 22 Oct 2026 08:00:00 +0000'))
+    assert [listing.is_active for listing in listings.values()] == [True]
+    assert dashboard_total() == '1'
+
+
+@pytest.mark.parametrize('content', ['{broken', '[]', '{"key": 5}', '{"key": "yesterday"}'])
+def test_malformed_gone_file_does_not_stop_the_run(run, tmp_path, capsys, content):
+    run(make_alert('<a@x>'))
+    write_gone_file(tmp_path, content)
+
+    listings, _ = run(make_alert('<a@x>'))
+
+    assert [listing.is_active for listing in listings.values()] == [True]
+    assert 'WARNING' in capsys.readouterr().out

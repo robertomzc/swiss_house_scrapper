@@ -180,6 +180,65 @@ document.getElementById('{plot_id}').on('plotly_click', event => {
 });
 """
 
+_GONE_LISTINGS_SCRIPT = """
+const goneStorageKey = 'housing-monitor-gone-listings';
+const listingRows = [...document.querySelectorAll('tr[data-key]')];
+const showGone = document.getElementById('show-gone');
+const originalY = new Map();
+let goneListings = {};
+try {
+  goneListings = JSON.parse(localStorage.getItem(goneStorageKey)) || {};
+} catch (error) {
+  console.warn('Could not read the gone listings', error);
+}
+
+// An alert received after the mark means the listing is back.
+const isGone = row => Object.hasOwn(goneListings, row.dataset.key)
+  && !(Date.parse(row.dataset.lastSeen) > Date.parse(goneListings[row.dataset.key]));
+
+function applyGoneListings() {
+  const goneKeys = new Set(listingRows.filter(isGone).map(row => row.dataset.key));
+  listingRows.forEach(row => {
+    const gone = goneKeys.has(row.dataset.key);
+    row.hidden = gone && !showGone.checked;
+    row.classList.toggle('gone', gone);
+    row.querySelector('.gone-button').textContent = gone ? 'Undo' : 'Gone';
+  });
+  document.getElementById('gone-count').textContent = goneKeys.size;
+  document.getElementById('export-gone').disabled = !Object.keys(goneListings).length;
+
+  document.querySelectorAll('.js-plotly-plot').forEach(chart => {
+    if (!originalY.has(chart)) originalY.set(chart, chart.data.map(trace => trace.y));
+    const traces = chart.data.map((_, index) => index).filter(index => chart.data[index].ids);
+    if (!traces.length) return;
+    const y = traces.map(index => originalY.get(chart)[index].map(
+      (value, point) => goneKeys.has(chart.data[index].ids[point]) && !showGone.checked ? null : value
+    ));
+    Plotly.restyle(chart, {y}, traces);
+  });
+}
+
+listingRows.forEach(row => row.querySelector('.gone-button').addEventListener('click', () => {
+  if (isGone(row)) delete goneListings[row.dataset.key];
+  else goneListings[row.dataset.key] = new Date().toISOString();
+  try {
+    localStorage.setItem(goneStorageKey, JSON.stringify(goneListings));
+  } catch (error) {
+    alert('This browser could not save the change. Export the gone listings before closing the page.');
+  }
+  applyGoneListings();
+}));
+showGone.addEventListener('change', applyGoneListings);
+document.getElementById('export-gone').addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(goneListings, null, 2)], {type: 'application/json'}));
+  link.download = 'gone_listings.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+applyGoneListings();
+"""
+
 _LISTING_FIELDS = (
     ("Title", "title"),
     ("Address", "address"),
@@ -479,6 +538,7 @@ def _listing_markers(points: list[dict[str, Any]], x_key: str, y_key: str, marke
     return go.Scatter(
         x=[point[x_key] for point in points],
         y=[point[y_key] for point in points],
+        ids=[point["key"] for point in points],
         customdata=[point["url"] for point in points],
         text=[point["tooltip"] for point in points],
         hovertemplate="%{text}<extra></extra>",
@@ -561,6 +621,11 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
         details = _listing_details(record)
         days_since_seen = _days_since_last_seen(record)
         tooltip = _listing_tooltip(record)
+        key = str(record.get("property_key") or "")
+        row_attributes = gone_button = ""
+        if key:
+            row_attributes = f' data-key="{escape(key)}" data-last-seen="{escape(str(record.get("last_seen") or ""))}"'
+            gone_button = '<button type="button" class="gone-button">Gone</button>'
         title_cell = escape(title)
         if url:
             title_cell = (
@@ -569,7 +634,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
             )
         rows.append(
             """
-            <tr>
+            <tr{row_attributes}>
               <td>{title}</td>
               <td>{source}</td>
               <td>{address}</td>
@@ -579,8 +644,11 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
               <td>{surface}</td>
               <td class="days-since-seen">{days_since_seen}</td>
               <td><details><summary>All details</summary><div class="listing-details">{details}</div></details></td>
+              <td>{gone_button}</td>
             </tr>
             """.format(
+                row_attributes=row_attributes,
+                gone_button=gone_button,
                 title=title_cell,
                 source=escape(source),
                 address=escape(address),
@@ -594,6 +662,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
         )
 
         point = {
+            "key": key,
             "title": title,
             "url": url,
             "price": price,
@@ -673,6 +742,8 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
     .table-wrap {{ overflow-x: auto; }}
     .listing-table {{ min-width: 1100px; }}
     .listing-table details {{ min-width: 100px; }}
+    .listing-table tr.gone td {{ opacity: .5; }}
+    .listing-table tr.gone td:last-child {{ opacity: 1; }}
     @media (max-width: 900px) {{ .two-up, .chart-grid {{ grid-template-columns: 1fr; }} body {{ padding: 14px; }} }}
   </style>
   <script>{get_plotlyjs()}</script>
@@ -742,9 +813,14 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
     <section class="tab-panel" id="listings-panel" role="tabpanel" aria-labelledby="listings-tab" hidden>
       <div class="panel">
         <h2>All listings</h2>
+        <p class="map-note">
+          <button type="button" id="export-gone">Export gone listings</button>
+          <label><input type="checkbox" id="show-gone" autocomplete="off"> Show gone listings</label> (<span id="gone-count">0</span>)<br>
+          Mark a listing as gone when its link is dead: it disappears from this table, the scatter charts and the map. This browser remembers it. Averages and bar charts change once the exported file is in the data folder and the monitor has run again.
+        </p>
         <div class="table-wrap"><table class="listing-table">
-          <thead><tr><th>Title / link</th><th>Source</th><th>Address</th><th>NPA</th><th>Price</th><th>Rooms</th><th>Surface (m²)</th><th>Days since last seen</th><th>Details</th></tr></thead>
-          <tbody>{''.join(rows) if rows else '<tr><td colspan="9">No listing data available.</td></tr>'}</tbody>
+          <thead><tr><th>Title / link</th><th>Source</th><th>Address</th><th>NPA</th><th>Price</th><th>Rooms</th><th>Surface (m²)</th><th>Days since last seen</th><th>Details</th><th>Link dead?</th></tr></thead>
+          <tbody>{''.join(rows) if rows else '<tr><td colspan="10">No listing data available.</td></tr>'}</tbody>
         </table></div>
       </div>
     </section>
@@ -764,6 +840,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
         Plotly.update(chartId, {{x: [distances[event.target.value]]}}, {{'xaxis.autorange': true}});
       }}
     }});
+    {_GONE_LISTINGS_SCRIPT}
   </script>
 </body>
 </html>

@@ -275,3 +275,19 @@ def test_distance_charts_without_located_listings(tmp_path):
     generate_dashboard([{"title": "No location", "price": 600000}], str(output))
 
     assert chart_distances(page_without_plotly_library(output)) == {}
+
+
+def test_rows_and_chart_points_carry_the_key_used_to_mark_them_as_gone(tmp_path):
+    output = tmp_path / "dashboard.html"
+    listing = {
+        "title": "Flat", "property_key": 'site|"><b>', "last_seen": "2026-12-01T00:00:00+00:00",
+        "rooms": 3, "surface_m2": 80, "price": 900000,
+    }
+
+    generate_dashboard([listing, {"title": "No key"}], str(output))
+    html = page_without_plotly_library(output)
+
+    assert '<tr data-key="site|&quot;&gt;&lt;b&gt;" data-last-seen="2026-12-01T00:00:00+00:00">' in html
+    assert html.count('class="gone-button"') == 1
+    assert '"><b>' not in html
+    assert re.search(r'"ids":\["site\|', html)

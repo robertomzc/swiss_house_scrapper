@@ -5,5 +5,6 @@ __pycache__/
 data/artifacts/email_archive/
 data/artifacts/dashboard.html
 data/artifacts/listings.json
+data/artifacts/gone_listings.json
 data/artifacts/processed_messages.json
 data/sample_emails/

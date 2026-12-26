@@ -1,6 +1,7 @@
 gmail_label: "Lausanne Housing"
 data_path: "data/artifacts/listings.json"
 processed_messages_path: "data/artifacts/processed_messages.json"
+gone_listings_path: "data/artifacts/gone_listings.json"
 dashboard_path: "data/artifacts/dashboard.html"
 imap_host: "imap.gmail.com"
 unread_only: false

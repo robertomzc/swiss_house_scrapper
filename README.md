@@ -20,6 +20,7 @@ This project reads apartment alerts from email, extracts the listing details, an
 - `config.yaml`: mailbox and storage settings
 - `data/artifacts/listings.json`: saved listing data
 - `data/artifacts/processed_messages.json`: processed email index
+- `data/artifacts/gone_listings.json`: listings marked as gone, exported from the dashboard (optional)
 - `data/artifacts/dashboard.html`: generated dashboard
 - `data/email_training_set/`: parser training samples and expected outputs
 
@@ -42,11 +43,19 @@ poetry run housing-monitor
 
 The pipeline generates `data/artifacts/dashboard.html` with price/surface and price/room charts, a map of Lausanne, charts of price and price per m² against the straight-line distance to a commune chosen in a dropdown, summary histograms (drawn with Plotly), and an all-listings table. The dashboard can be opened directly as a `file://` URL. It works offline; only listing links need internet. The map background is a rough built-in sketch of the lake and Lausanne. Locations inferred from a postcode or town name are approximate, while exact coordinates are used when available. Click a point to open its listing.
 
+### Hiding listings that are gone
+Most sites block automatic link checks, so dead listings are marked by hand:
+1. In the "All listings" tab, click "Gone" on a listing whose link is dead. It disappears from the table, scatter charts and map. Only this browser remembers it, until you export.
+2. Click "Export gone listings" to download `gone_listings.json`.
+3. Move the file to `data/artifacts/`, replacing the previous one, and run the pipeline. The listings are set to inactive in `listings.json` and left out of the whole dashboard, including averages and bar charts.
+
+A listing comes back if an alert arrives after it was marked. To undo a mark before importing it, tick "Show gone listings" and click "Undo". After importing it, remove the entry from `gone_listings.json` and set `is_active` to `true` in `listings.json`.
+
 ### How listings are identified
 Sites are kept separate, so a flat advertised on two sites appears twice. Within a site, a listing is identified by the site's own listing ID when the link contains one. If either alert has no ID, address, rooms and surface are compared instead, or address, rooms and title when there is no surface.
 
 ### Rebuilding the data
-Emails are not stored locally; Gmail is the only source. To rebuild everything (for example after a parser fix or a filter change), set `unread_only: false`, move `listings.json` and `processed_messages.json` out of `data/artifacts/`, and run again. Alerts deleted from Gmail cannot be recovered. An email that fails or contains no listing is retried on the next run.
+Emails are not stored locally; Gmail is the only source. To rebuild everything (for example after a parser fix or a filter change), set `unread_only: false`, move `listings.json` and `processed_messages.json` out of `data/artifacts/`, and run again. Alerts deleted from Gmail cannot be recovered. Keep `gone_listings.json` in place to preserve the gone marks. An email that fails or contains no listing is retried on the next run.
 
 ## Parser validation
 Downloaded email samples and their expected outputs live under `data/email_training_set/<source>/` and remain separate from generated artifacts.

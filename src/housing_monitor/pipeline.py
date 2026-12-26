@@ -6,6 +6,7 @@ JSON for later analysis.
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 from datetime import datetime, timezone
@@ -26,7 +27,7 @@ from housing_monitor.email_ingestion.archives import (
 )
 from housing_monitor.email_ingestion.imap_client import fetch_messages
 from housing_monitor.email_ingestion.parsers import parse_email
-from housing_monitor.email_ingestion.model import Listing, Observation, extract_commune
+from housing_monitor.email_ingestion.model import Listing, Observation, _dt_from_iso, extract_commune
 from housing_monitor.email_ingestion.storage import load_listings, save_listings, upsert
 from housing_monitor.dashboard import generate_dashboard
 
@@ -123,6 +124,20 @@ def _process_message(msg, listings, seen_index, listing_filter=None):
     mark_message_processed(msg, seen_index)
 
 
+def _mark_gone_listings(listings, path):
+    """Deactivate the listings exported from the dashboard, unless an alert came after the mark."""
+    if not os.path.exists(path):
+        return
+    try:
+        with open(path, 'r', encoding='utf-8') as handle:
+            gone = {key: _dt_from_iso(marked_at) for key, marked_at in json.load(handle).items()}
+        for key, marked_at in gone.items():
+            if key in listings and listings[key].last_seen <= marked_at:
+                listings[key].is_active = False
+    except (OSError, ValueError, TypeError, AttributeError) as error:
+        print(f'WARNING: could not read {path} ({error}); gone listings were not updated.')
+
+
 def main():
     cfg = load_config()
     label = cfg.get('gmail_label', 'Lausanne Housing')
@@ -155,13 +170,16 @@ def main():
         except Exception as error:
             print(f"Failed to process a message, will retry next run: {msg.get('Subject')} ({error!r})")
 
+    _mark_gone_listings(listings, cfg.get('gone_listings_path', 'data/artifacts/gone_listings.json'))
+
     os.makedirs(os.path.dirname(data_path) or '.', exist_ok=True)
     # Listings first: a crash in between only means re-reading emails, never losing them.
     save_listings(listings, data_path)
     save_processed_messages(seen_index, processed_path)
 
     dashboard_path = cfg.get('dashboard_path', 'data/artifacts/dashboard.html')
-    generated_dashboard, _ = generate_dashboard(listings, output_path=dashboard_path, new_emails=len(seen_index) - already_processed)
+    active_listings = {key: listing for key, listing in listings.items() if listing.is_active}
+    generated_dashboard, _ = generate_dashboard(active_listings, output_path=dashboard_path, new_emails=len(seen_index) - already_processed)
     print(f'Generated dashboard: {generated_dashboard}')
 
     print(f'\nSummary ({len(listings)} listings):')
