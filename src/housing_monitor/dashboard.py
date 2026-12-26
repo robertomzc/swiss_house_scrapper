@@ -204,6 +204,7 @@ function applyGoneListings() {
     row.querySelector('.gone-button').textContent = gone ? 'Undo' : 'Gone';
   });
   updateRowVisibility();
+  renderCustomChart();
   document.getElementById('gone-count').textContent = goneKeys.size;
   document.getElementById('export-gone').disabled = !Object.keys(goneListings).length;
 
@@ -290,6 +291,96 @@ document.querySelectorAll('.listing-table .sort-button').forEach(button => butto
   tableBody.append(...rows.map(([, row]) => row));
 }));
 """
+
+_CUSTOM_CHART_SCRIPT = """
+const customField = name => document.getElementById(`custom-${name}`);
+const customChart = customField('chart');
+const customSymbols = ['circle', 'square', 'diamond', 'triangle-up', 'cross', 'x', 'star', 'hexagon', 'triangle-down', 'pentagon'];
+// Okabe-Ito, readable with colour blindness; categories beyond it reuse colours.
+const customPalette = ['#0072B2', '#E69F00', '#009E73', '#D55E00', '#CC79A7', '#56B4E9', '#F0E442', '#000000'];
+// Sorted over all listings, so a category keeps its colour and shape whatever is hidden.
+const categoriesOf = key => [...new Set(customPoints.map(point => point[key] ?? 'unknown'))].sort();
+const pick = (list, values, value) => list[values.indexOf(value) % list.length];
+
+function renderCustomChart() {
+  const [x, y, color, shape] = ['x', 'y', 'color', 'shape'].map(name => customField(name).value);
+  const colorByNumber = customNumericColumns.includes(color);
+  const goneKeys = document.getElementById('show-gone').checked
+    ? new Set() : new Set([...document.querySelectorAll('tr.gone')].map(row => row.dataset.key));
+  const points = customPoints.filter(point => point[x] != null && point[y] != null && !goneKeys.has(point.key));
+  const colors = color && !colorByNumber ? categoriesOf(color) : [];
+  const shapes = shape ? categoriesOf(shape) : [];
+  const colorValues = colorByNumber ? points.map(point => point[color]).filter(value => value != null) : [];
+
+  // One trace per colour and shape category, so the legend names both.
+  const groups = new Map();
+  points.forEach(point => {
+    const colorCategory = colors.length ? point[color] ?? 'unknown' : null;
+    const shapeCategory = shape ? point[shape] ?? 'unknown' : null;
+    const name = [colorCategory, shapeCategory].filter(value => value !== null).join(' · ');
+    if (!groups.has(name)) groups.set(name, {name, colorCategory, shapeCategory, points: []});
+    groups.get(name).points.push(point);
+  });
+  const traces = [...groups.values()]
+    .sort((first, second) => first.name.localeCompare(second.name, undefined, {numeric: true}))
+    .map((group, index) => ({
+      type: 'scatter', mode: 'markers', name: group.name, showlegend: group.name !== '',
+      x: group.points.map(point => point[x]),
+      y: group.points.map(point => point[y]),
+      customdata: group.points.map(point => point.url),
+      text: group.points.map(point => point.tooltip),
+      hovertemplate: '%{text}<extra></extra>',
+      marker: {
+        size: 10, opacity: 0.8, line: {color: 'white', width: 1},
+        symbol: group.shapeCategory === null ? 'circle' : pick(customSymbols, shapes, group.shapeCategory),
+        ...(colorByNumber ? {
+          color: group.points.map(point => point[color]),
+          colorscale: [[0, '#1b5fda'], [1, '#da1b1b']],
+          cmin: Math.min(...colorValues), cmax: Math.max(...colorValues), showscale: index === 0,
+          colorbar: {title: {text: customField('color').selectedOptions[0].text}},
+        } : {color: group.colorCategory === null ? '#2563eb' : pick(customPalette, colors, group.colorCategory)}),
+      },
+    }));
+  Plotly.react(customChart, traces, {
+    height: 460, margin: {l: 70, r: 20, t: 40, b: 50}, hovermode: 'closest',
+    xaxis: {title: {text: customField('xlabel').value}},
+    yaxis: {title: {text: customField('ylabel').value}},
+    legend: {orientation: 'h', y: 1.02, yanchor: 'bottom'},
+  }, {displaylogo: false, responsive: true});
+  if (!customChart.dataset.clickBound) {
+    customChart.dataset.clickBound = 'true';
+    customChart.on('plotly_click', event => {
+      const url = event.points[0].customdata;
+      if (url) window.open(url, '_blank', 'noopener');
+    });
+  }
+}
+
+['x', 'y'].forEach(axis => customField(axis).addEventListener('change', () => {
+  customField(`${axis}label`).value = customField(axis).selectedOptions[0].text;
+}));
+['x', 'y', 'color', 'shape'].forEach(name => customField(name).addEventListener('change', renderCustomChart));
+['xlabel', 'ylabel'].forEach(name => customField(name).addEventListener('input', renderCustomChart));
+"""
+
+# Columns the custom chart can use, as (point key, label).
+_CUSTOM_NUMERIC_COLUMNS = (
+    ("price", "Price (CHF)"),
+    ("surface", "Surface (m²)"),
+    ("rooms", "Rooms"),
+    ("pricePerM2", "Price per m² (CHF)"),
+    ("distance", "Distance (km)"),
+    ("daysSinceSeen", "Days since last seen"),
+    ("yearBuilt", "Year built"),
+    ("land", "Land (m²)"),
+)
+_CUSTOM_CATEGORY_COLUMNS = (
+    ("source", "Source"),
+    ("listing_type", "Listing type"),
+    ("commune", "Commune"),
+    ("canton", "Canton"),
+    ("npa", "Postal code"),
+)
 
 _SORTABLE_COLUMNS = ("Title / link", "Source", "Address", "NPA", "Price", "Rooms", "Surface (m²)", "CHF/m²", "Days since last seen")
 
@@ -441,6 +532,22 @@ def _sort_value(value: Any) -> str:
         return str(float(value)) if value is not None else ""
     except (TypeError, ValueError):
         return ""
+
+
+def _number(value: Any) -> float | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _column_options(columns: Iterable[tuple[str, str]], selected: str = "", none: bool = False) -> str:
+    options = ['<option value="">None</option>'] if none else []
+    options += [
+        f'<option value="{key}"{" selected" if key == selected else ""}>{escape(label)}</option>' for key, label in columns
+    ]
+    return "".join(options)
 
 
 def _listing_details(record: dict[str, Any]) -> str:
@@ -673,6 +780,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
 
     rows = []
     chart_data = []
+    custom_data = []
     map_data = []
     for index, record in enumerate(records):
         price = _price_for(record)
@@ -752,11 +860,28 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
             "tooltip": tooltip,
         }
         chart_data.append(point)
+        custom_point = {
+            **point,
+            "daysSinceSeen": days_since_seen,
+            "yearBuilt": _number(record.get("year_built")),
+            "land": _number(record.get("land_m2")),
+            "source": escape(source),
+            **{
+                field: escape(str(record[field]))
+                for field, _ in _CUSTOM_CATEGORY_COLUMNS
+                if field != "source" and record.get(field) not in (None, "")
+            },
+        }
+        custom_data.append(custom_point)
         map_location = _map_location(record, index)
         if map_location is not None:
             latitude, longitude, _ = map_location
             located_point = {**point, "lat": latitude, "lng": longitude}
             located_point["distance"] = _distance_to_commune(located_point, _DEFAULT_COMMUNE)
+            custom_point["distance"] = located_point["distance"]
+            custom_point["distances"] = {
+                commune: _distance_to_commune(located_point, commune) for commune in _COMMUNE_POSTCODES
+            }
             map_data.append(located_point)
 
     price_chart = _bar_chart(summary["price_bands"], "price-bands-chart")
@@ -818,6 +943,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
     .tab-button[aria-selected="true"] {{ color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }}
     .tab-panel[hidden] {{ display: none; }}
     .chart-grid {{ display: grid; grid-template-columns: repeat(2, minmax(280px, 1fr)); gap: 20px; margin-bottom: 20px; }}
+    .wide-panel {{ margin-bottom: 20px; }}
     .map-note {{ color: var(--muted); margin: 0 0 12px; line-height: 1.5; }}
     .listing-details {{ padding: 8px 0; min-width: 220px; line-height: 1.6; }}
     .table-wrap {{ overflow-x: auto; }}
@@ -857,6 +983,26 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
       <div class="card"><small>Source mix</small><strong>{len(summary['by_source'])}</strong></div>
     </div>
 
+    <p class="map-note">
+      <label for="distance-commune">Distance to</label>
+      <select id="distance-commune" autocomplete="off">{commune_options}</select>
+      Used by every distance in the charts below: straight-line distance to the center of the commune's postal code, approximate for listings without exact coordinates. {unlocated_count} listings have no known location and are left out.
+    </p>
+
+    <div class="panel wide-panel">
+      <h2>Custom chart</h2>
+      <p class="map-note filters">
+        <label>X <select id="custom-x" autocomplete="off">{_column_options(_CUSTOM_NUMERIC_COLUMNS, "surface")}</select></label>
+        <label>Y <select id="custom-y" autocomplete="off">{_column_options(_CUSTOM_NUMERIC_COLUMNS, "price")}</select></label>
+        <label>Colour <select id="custom-color" autocomplete="off">{_column_options(_CUSTOM_CATEGORY_COLUMNS + _CUSTOM_NUMERIC_COLUMNS, "source", none=True)}</select></label>
+        <label>Shape <select id="custom-shape" autocomplete="off">{_column_options(_CUSTOM_CATEGORY_COLUMNS, none=True)}</select></label><br>
+        <label>X label <input type="text" id="custom-xlabel" value="Surface (m²)" autocomplete="off"></label>
+        <label>Y label <input type="text" id="custom-ylabel" value="Price (CHF)" autocomplete="off"></label>
+        Listings without the X or Y value are left out.
+      </p>
+      <div id="custom-chart"></div>
+    </div>
+
     <div class="chart-grid">
       <div class="panel"><h2>Price vs. surface</h2>{price_surface_chart}</div>
       <div class="panel"><h2>Price vs. rooms</h2>{price_rooms_chart}</div>
@@ -868,11 +1014,6 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
       </div>
     </div>
 
-    <p class="map-note">
-      <label for="distance-commune">Distance to</label>
-      <select id="distance-commune" autocomplete="off">{commune_options}</select>
-      Straight-line distance to the center of the commune's postal code, approximate for listings without exact coordinates. {unlocated_count} listings have no known location and are left out.
-    </p>
     <div class="chart-grid">
       <div class="panel"><h2>Price vs. distance</h2>{price_distance_chart}</div>
       <div class="panel"><h2>Price per m² vs. distance</h2>{sqm_distance_chart}</div>
@@ -935,7 +1076,12 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
       for (const [chartId, distances] of Object.entries(chartDistances)) {{
         Plotly.update(chartId, {{x: [distances[event.target.value]]}}, {{'xaxis.autorange': true}});
       }}
+      customPoints.forEach(point => {{ if (point.distances) point.distance = point.distances[event.target.value]; }});
+      renderCustomChart();
     }});
+    const customPoints = {json.dumps(custom_data, ensure_ascii=False).replace("<", "\\u003c")};
+    const customNumericColumns = {json.dumps([key for key, _ in _CUSTOM_NUMERIC_COLUMNS])};
+    {_CUSTOM_CHART_SCRIPT}
     {_LISTING_TABLE_SCRIPT}
     {_GONE_LISTINGS_SCRIPT}
   </script>

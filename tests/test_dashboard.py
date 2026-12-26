@@ -256,7 +256,8 @@ def test_distance_charts_offer_every_commune_and_match_their_points(tmp_path):
     html = page_without_plotly_library(output)
     distances = chart_distances(html)
 
-    assert html.count("<option ") == 10
+    commune_select = re.search(r'<select id="distance-commune".*?</select>', html, re.S).group(0)
+    assert commune_select.count("<option ") == 10
     assert '<option value="lausanne" selected>Lausanne</option>' in html
     assert '<option value="préverenges">Préverenges</option>' in html
     assert distances["price-distance-chart"]["lausanne"] == [0, 3.55]
@@ -317,3 +318,26 @@ def test_listing_table_can_be_sorted_and_filtered(tmp_path):
     assert '<button type="button" class="sort-button">CHF/m²</button>' in html
     for filter_id in ("filter-max-price", "filter-min-rooms", "filter-min-surface", "filter-max-sqm", "filter-place"):
         assert f'id="{filter_id}"' in html
+
+
+def test_custom_chart_offers_columns_and_carries_each_listing(tmp_path):
+    listings = [
+        {"source_site": "example", "commune": "Pully </script>", "rooms": 3, "surface_m2": 70, "year_built": "1990",
+         "lat": 46.51, "lng": 6.66, "observations": [{"price": 900000}]},
+        {"source_site": "other", "rooms": 2, "observations": [{"price": 500000}]},
+    ]
+    output = tmp_path / "dashboard.html"
+
+    generate_dashboard(listings, str(output))
+    html = page_without_plotly_library(output)
+
+    for control in ("custom-x", "custom-y", "custom-color", "custom-shape", "custom-xlabel", "custom-ylabel"):
+        assert f'id="{control}"' in html
+    assert html.index('id="custom-chart"') < html.index("price-surface-chart")
+    assert "</script>\"" not in html
+    points = json.loads(re.search(r"const customPoints = (\[.*?\]);\n", html).group(1))
+    assert points[0]["commune"] == "Pully &lt;/script&gt;"
+    assert points[0]["yearBuilt"] == 1990
+    assert points[0]["distance"] == points[0]["distances"]["lausanne"] > 0 and len(points[0]["distances"]) == 10
+    assert html.index('id="distance-commune"') < html.index('id="custom-chart"')
+    assert points[1]["source"] == "other" and "commune" not in points[1] and "distance" not in points[1]
