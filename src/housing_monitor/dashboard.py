@@ -173,6 +173,101 @@ _MAP_TOWNS = {
     "Morges": (6.4950, 46.5133),
 }
 
+_FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif'
+_ACCENT = "#2f6f5e"
+# Low to high: green, sand, rust.
+_COLORSCALE = [[0, _ACCENT], [0.5, "#e9c46a"], [1, "#c2410c"]]
+# Shared by every chart, the custom one included.
+_PLOT_LAYOUT = {
+    "font": {"family": _FONT, "size": 12, "color": "#78716c"},
+    "paper_bgcolor": "rgba(0,0,0,0)",
+    "plot_bgcolor": "rgba(0,0,0,0)",
+    "margin": {"l": 56, "r": 12, "t": 8, "b": 44},
+    "xaxis": {"gridcolor": "#f0eeea", "linecolor": "#e7e4df", "zeroline": False},
+    "yaxis": {"gridcolor": "#f0eeea", "linecolor": "#e7e4df", "zeroline": False},
+    "hoverlabel": {"bgcolor": "white", "bordercolor": "#e7e4df", "font": {"family": _FONT, "color": "#1c1917"}},
+    "modebar": {"bgcolor": "rgba(0,0,0,0)", "color": "#a8a29e", "activecolor": _ACCENT},
+}
+
+_STYLE = """
+:root {
+  --bg: #faf9f7; --surface: #fff; --subtle: #f4f2ee; --border: #ebe8e3; --border-strong: #d9d5ce;
+  --text: #1c1917; --muted: #78716c; --accent: #2f6f5e; --ring: rgba(47, 111, 94, .18);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.container { max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; }
+header { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
+h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; margin: 0; }
+h2 { font-size: .9rem; font-weight: 600; margin: 0 0 4px; }
+.muted { color: var(--muted); font-size: .85rem; margin: 0; }
+.tabs { display: inline-flex; gap: 2px; padding: 3px; background: var(--subtle); border-radius: 10px; }
+.tab-button { font: inherit; font-size: .875rem; border: 0; background: none; color: var(--muted); padding: 6px 14px; border-radius: 8px; cursor: pointer; }
+.tab-button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(28, 25, 23, .08); }
+.tab-button .count { margin-left: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tab-panel[hidden] { display: none; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.stat, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.stat { padding: 14px 16px; }
+.stat span { display: block; color: var(--muted); font-size: .8rem; }
+.stat strong { display: block; margin-top: 2px; font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat small { color: var(--muted); font-size: .75rem; font-weight: 400; }
+.panel { padding: 16px 18px 10px; min-width: 0; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wide { margin-bottom: 16px; }
+.toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; color: var(--muted); font-size: .875rem; }
+.controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; margin: 8px 0 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: .75rem; }
+.check { display: inline-flex; align-items: center; gap: 8px; height: 34px; color: var(--muted); font-size: .875rem; }
+.push { margin-left: auto; align-self: center; }
+select, input[type="text"], input[type="number"], input[type="search"], button:not(.tab-button):not(.sort-button) {
+  font: inherit; font-size: .875rem; color: var(--text); height: 34px; padding: 0 10px;
+  background-color: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+select {
+  appearance: none; padding-right: 30px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2378716c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+}
+input[type="number"] { width: 7.5rem; }
+input[type="text"] { width: 11rem; }
+select:hover, input:hover { border-color: var(--border-strong); }
+button:not(.tab-button):not(.sort-button) { cursor: pointer; }
+button:not(.tab-button):not(.sort-button):hover { background-color: var(--subtle); }
+button:disabled { opacity: .45; pointer-events: none; }
+select:focus-visible, input:focus-visible, button:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+.empty { color: var(--muted); font-size: .875rem; padding: 24px 0; }
+.table-wrap { overflow-x: auto; margin: 0 -18px; }
+.listing-table { width: 100%; min-width: 1100px; border-collapse: collapse; font-size: .85rem; }
+.listing-table th, .listing-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1px solid var(--border); }
+.listing-table th:first-child, .listing-table td:first-child { padding-left: 18px; }
+.listing-table th { border-top: 0; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.listing-table td { font-variant-numeric: tabular-nums; }
+.listing-table tbody tr:hover { background: #fcfbf9; }
+.listing-table a { color: var(--text); font-weight: 500; text-decoration: none; }
+.listing-table a:hover { color: var(--accent); text-decoration: underline; }
+.sort-button { all: unset; cursor: pointer; }
+.sort-button:hover { color: var(--text); }
+.sort-button:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
+th[aria-sort="ascending"] .sort-button::after { content: " ↑"; }
+th[aria-sort="descending"] .sort-button::after { content: " ↓"; }
+details summary { color: var(--muted); cursor: pointer; }
+details[open] summary { color: var(--text); }
+.listing-details { min-width: 240px; padding-top: 6px; color: var(--muted); line-height: 1.6; }
+.listing-details strong { color: var(--text); font-weight: 500; }
+.listing-table .gone-button { height: 28px; font-size: .8rem; }
+.listing-table tr.gone td { opacity: .45; }
+.listing-table tr.gone td:last-child { opacity: 1; }
+@media (max-width: 860px) {
+  .grid, .grid.three { grid-template-columns: 1fr; }
+  .container { padding: 20px 14px 48px; }
+}
+"""
+
 _OPEN_LISTING_ON_CLICK = """
 document.getElementById('{plot_id}').on('plotly_click', event => {
   const url = event.points[0].customdata;
@@ -335,16 +430,17 @@ function renderCustomChart() {
         symbol: group.shapeCategory === null ? 'circle' : pick(customSymbols, shapes, group.shapeCategory),
         ...(colorByNumber ? {
           color: group.points.map(point => point[color]),
-          colorscale: [[0, '#1b5fda'], [1, '#da1b1b']],
+          colorscale: chartTheme.colorscale,
           cmin: Math.min(...colorValues), cmax: Math.max(...colorValues), showscale: index === 0,
           colorbar: {title: {text: customField('color').selectedOptions[0].text}},
-        } : {color: group.colorCategory === null ? '#2563eb' : pick(customPalette, colors, group.colorCategory)}),
+        } : {color: group.colorCategory === null ? chartTheme.accent : pick(customPalette, colors, group.colorCategory)}),
       },
     }));
+  const layout = chartTheme.layout;
   Plotly.react(customChart, traces, {
-    height: 460, margin: {l: 70, r: 20, t: 40, b: 50}, hovermode: 'closest',
-    xaxis: {title: {text: customField('xlabel').value}},
-    yaxis: {title: {text: customField('ylabel').value}},
+    ...layout, height: 440, hovermode: 'closest', margin: {...layout.margin, t: 36},
+    xaxis: {...layout.xaxis, title: {text: customField('xlabel').value}},
+    yaxis: {...layout.yaxis, title: {text: customField('ylabel').value}},
     legend: {orientation: 'h', y: 1.02, yanchor: 'bottom'},
   }, {displaylogo: false, responsive: true});
   if (!customChart.dataset.clickBound) {
@@ -550,6 +646,10 @@ def _column_options(columns: Iterable[tuple[str, str]], selected: str = "", none
     return "".join(options)
 
 
+def _stat(value: float | None, digits: int = 0) -> str:
+    return "–" if value is None else f"{value:,.{digits}f}"
+
+
 def _listing_details(record: dict[str, Any]) -> str:
     details = []
     for label, key in _LISTING_FIELDS:
@@ -684,10 +784,9 @@ def summarize_listings(listings: Any, new_emails: int = 0) -> dict[str, Any]:
     return summary
 
 
-def _chart_html(figure: go.Figure, chart_id: str, height: int = 360) -> str:
-    figure.update_layout(
-        template="plotly_white", height=height, margin={"l": 60, "r": 20, "t": 20, "b": 50}, showlegend=False
-    )
+def _chart_html(figure: go.Figure, chart_id: str, height: int = 320, **layout: Any) -> str:
+    figure.update_layout(template="plotly_white", height=height, showlegend=False, **_PLOT_LAYOUT)
+    figure.update_layout(**layout)
     return figure.to_html(
         full_html=False,
         include_plotlyjs=False,
@@ -698,9 +797,13 @@ def _chart_html(figure: go.Figure, chart_id: str, height: int = 360) -> str:
 
 
 def _bar_chart(items: dict[str, int], chart_id: str) -> str:
-    figure = go.Figure(go.Bar(x=list(items), y=list(items.values()), text=list(items.values()), hoverinfo="skip"))
-    figure.update_xaxes(type="category")
-    return _chart_html(figure, chart_id, height=260)
+    figure = go.Figure(go.Bar(
+        x=list(items), y=list(items.values()), text=list(items.values()), textposition="outside", cliponaxis=False,
+        marker={"color": _ACCENT}, hoverinfo="skip",
+    ))
+    figure.update_xaxes(type="category", showgrid=False)
+    figure.update_yaxes(visible=False)
+    return _chart_html(figure, chart_id, height=220, bargap=0.45, margin={"l": 8, "r": 8, "t": 24, "b": 32})
 
 
 def _listing_markers(points: list[dict[str, Any]], x_key: str, y_key: str, marker: dict[str, Any]) -> go.Scatter:
@@ -712,17 +815,17 @@ def _listing_markers(points: list[dict[str, Any]], x_key: str, y_key: str, marke
         text=[point["tooltip"] for point in points],
         hovertemplate="%{text}<extra></extra>",
         mode="markers",
-        marker={"size": 10, "opacity": 0.8, "line": {"color": "white", "width": 1}, **marker},
+        marker={"size": 10, "opacity": 0.8, "line": {"color": "white", "width": 0.8}, **marker},
     )
 
 
 def _scatter_chart(
-    points: list[dict[str, Any]], x_key: str, y_key: str, x_title: str, y_title: str, chart_id: str, color: str
+    points: list[dict[str, Any]], x_key: str, y_key: str, x_title: str, y_title: str, chart_id: str
 ) -> str:
     points = [point for point in points if point[x_key] is not None and point[y_key] is not None]
     if not points:
-        return "<div class='empty'>Not enough listing data for this chart.</div>"
-    figure = go.Figure(_listing_markers(points, x_key, y_key, {"color": color}))
+        return "<div class='empty'>Not enough data yet.</div>"
+    figure = go.Figure(_listing_markers(points, x_key, y_key, {"color": _ACCENT}))
     figure.update_xaxes(title=x_title)
     figure.update_yaxes(title=y_title)
     return _chart_html(figure, chart_id)
@@ -732,36 +835,36 @@ def _map_area(outline: Iterable[tuple[float, float]], color: str) -> go.Scatter:
     longitudes, latitudes = zip(*outline)
     return go.Scatter(
         x=longitudes, y=latitudes, mode="lines", fill="toself", fillcolor=color,
-        line={"color": "#94a3b8", "width": 1}, hoverinfo="skip",
+        line={"color": "#d6d3cd", "width": 1}, hoverinfo="skip",
     )
 
 
 def _map_chart(points: list[dict[str, Any]]) -> str:
     if not points:
-        return "<div class='empty'>No listing can be placed on the map.</div>"
+        return "<div class='empty'>No listing can be placed yet.</div>"
     priced = [point for point in points if point["price"] is not None]
     unpriced = [point for point in points if point["price"] is None]
     price_colors = {
         "color": [point["price"] for point in priced],
-        "colorscale": [[0, "#1b5fda"], [1, "#da1b1b"]],
-        "colorbar": {"title": "CHF"},
+        "colorscale": _COLORSCALE,
+        "colorbar": {"title": {"text": "CHF"}, "thickness": 10, "outlinewidth": 0},
     }
     lake = (*_LAKE_SHORE, (_LAKE_SHORE[-1][0], 46.40), (_LAKE_SHORE[0][0], 46.40))
     figure = go.Figure([
-        _map_area(_LAUSANNE_OUTLINE, "#e2e8f0"),
-        _map_area(lake, "#bfdbfe"),
-        _listing_markers(unpriced, "lng", "lat", {"color": "#64748b"}),
+        _map_area(_LAUSANNE_OUTLINE, "#efece6"),
+        _map_area(lake, "#dceaf1"),
+        _listing_markers(unpriced, "lng", "lat", {"color": "#a8a29e"}),
         _listing_markers(priced, "lng", "lat", price_colors),
     ])
     for town, (longitude, latitude) in _MAP_TOWNS.items():
-        figure.add_annotation(x=longitude, y=latitude, text=f"<b>{town}</b>", showarrow=False, yshift=-16)
-    figure.add_annotation(x=6.59, y=46.49, text="<i>Lake Geneva</i>", showarrow=False, font={"color": "#1d4ed8"})
+        figure.add_annotation(x=longitude, y=latitude, text=town, showarrow=False, yshift=-14, font={"size": 11})
+    figure.add_annotation(x=6.59, y=46.49, text="Lake Geneva", showarrow=False, font={"color": "#6b93a8"})
     figure.update_xaxes(range=[6.49, 6.73], visible=False)
     # A degree of latitude is longer than a degree of longitude here.
     figure.update_yaxes(
         range=[46.47, 46.61], visible=False, scaleanchor="x", scaleratio=1 / math.cos(math.radians(46.5))
     )
-    return _chart_html(figure, "listing-map", height=420)
+    return _chart_html(figure, "listing-map", height=360, margin={"l": 8, "r": 8, "t": 8, "b": 8})
 
 
 def generate_dashboard(listings: Any, output_path: str | None = None, new_emails: int = 0) -> tuple[str, dict[str, Any]]:
@@ -824,7 +927,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
               <td data-sort="{surface_sort}">{surface}</td>
               <td data-sort="{sqm_sort}">{price_per_m2}</td>
               <td class="days-since-seen" data-sort="{days_sort}">{days_since_seen}</td>
-              <td><details><summary>All details</summary><div class="listing-details">{details}</div></details></td>
+              <td><details><summary>Show</summary><div class="listing-details">{details}</div></details></td>
               <td>{gone_button}</td>
             </tr>
             """.format(
@@ -890,19 +993,19 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
 
     unlocated_count = len(records) - len(map_data)
     price_surface_chart = _scatter_chart(
-        chart_data, "surface", "price", "Surface (m²)", "Price (CHF)", "price-surface-chart", "#2563eb"
+        chart_data, "surface", "price", "Surface (m²)", "Price (CHF)", "price-surface-chart"
     )
     price_rooms_chart = _scatter_chart(
-        chart_data, "rooms", "price", "Rooms", "Price (CHF)", "price-rooms-chart", "#0f766e"
+        chart_data, "rooms", "price", "Rooms", "Price (CHF)", "price-rooms-chart"
     )
     sqm_surface_chart = _scatter_chart(
-        chart_data, "surface", "pricePerM2", "Surface (m²)", "Price per m² (CHF)", "sqm-surface-chart", "#ea580c"
+        chart_data, "surface", "pricePerM2", "Surface (m²)", "Price per m² (CHF)", "sqm-surface-chart"
     )
     price_distance_chart = _scatter_chart(
-        map_data, "distance", "price", "Distance (km)", "Price (CHF)", "price-distance-chart", "#2563eb"
+        map_data, "distance", "price", "Distance (km)", "Price (CHF)", "price-distance-chart"
     )
     sqm_distance_chart = _scatter_chart(
-        map_data, "distance", "pricePerM2", "Distance (km)", "Price per m² (CHF)", "sqm-distance-chart", "#ea580c"
+        map_data, "distance", "pricePerM2", "Distance (km)", "Price per m² (CHF)", "sqm-distance-chart"
     )
     sortable_headers = "".join(
         f'<th><button type="button" class="sort-button">{escape(column)}</button></th>' for column in _SORTABLE_COLUMNS
@@ -913,151 +1016,101 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
         for commune in _COMMUNE_POSTCODES
     )
 
+    stats = (
+        ("Median price", _stat(summary["median_price_chf"]), "CHF"),
+        ("Average price", _stat(summary["average_price_chf"]), "CHF"),
+        ("Price per m²", _stat(summary["price_per_m2"]), "CHF"),
+        ("Average rooms", _stat(summary["average_rooms"], 1), ""),
+        ("Average surface", _stat(summary["average_surface_m2"]), "m²"),
+        ("Sources", str(len(summary["by_source"])), ""),
+    )
+    stat_cards = "".join(
+        f'<div class="stat"><span>{label}</span><strong>{value}{f" <small>{unit}</small>" if unit else ""}</strong></div>'
+        for label, value, unit in stats
+    )
+
     html = f"""
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Housing Monitor Dashboard</title>
+  <title>Housing monitor</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    :root {{ --bg:#f5f7fb; --panel:#fff; --border:#dfe6f1; --text:#1f2937; --muted:#64748b; --accent:#2563eb; --success:#0f766e; --warn:#a16207; }}
-    * {{ box-sizing: border-box; }}
-    body {{ font-family: Arial, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 24px; }}
-    .container {{ max-width: 1280px; margin: 0 auto; }}
-    h1 {{ margin-bottom: 8px; }}
-    h2 {{ margin-top: 0; margin-bottom: 12px; }}
-    .subtitle {{ color: var(--muted); margin-bottom: 24px; }}
-    .cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }}
-    .card {{ background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: 0 2px 10px rgba(15,23,42,.04); }}
-    .card small {{ display: block; color: var(--muted); }}
-    .card strong {{ display: block; font-size: 1.8rem; margin-top: 8px; }}
-    .panel {{ background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }}
-    .two-up {{ display: grid; grid-template-columns: repeat(2, minmax(260px, 1fr)); gap: 20px; margin-bottom: 20px; }}
-    table {{ width: 100%; border-collapse: collapse; margin-top: 12px; }}
-    th, td {{ text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }}
-    th {{ color: var(--muted); font-weight: 600; }}
-    .empty {{ color: var(--muted); font-style: italic; }}
-    .tabs {{ display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }}
-    .tab-button {{ border: 0; border-bottom: 3px solid transparent; background: transparent; padding: 12px 16px; color: var(--muted); font-size: 1rem; cursor: pointer; }}
-    .tab-button[aria-selected="true"] {{ color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }}
-    .tab-panel[hidden] {{ display: none; }}
-    .chart-grid {{ display: grid; grid-template-columns: repeat(2, minmax(280px, 1fr)); gap: 20px; margin-bottom: 20px; }}
-    .wide-panel {{ margin-bottom: 20px; }}
-    .map-note {{ color: var(--muted); margin: 0 0 12px; line-height: 1.5; }}
-    .listing-details {{ padding: 8px 0; min-width: 220px; line-height: 1.6; }}
-    .table-wrap {{ overflow-x: auto; }}
-    .listing-table {{ min-width: 1200px; }}
-    .sort-button {{ all: unset; cursor: pointer; }}
-    .sort-button:focus-visible {{ outline: 2px solid var(--accent); }}
-    th[aria-sort="ascending"] .sort-button::after {{ content: " ▲"; }}
-    th[aria-sort="descending"] .sort-button::after {{ content: " ▼"; }}
-    .filters label {{ margin-right: 12px; white-space: nowrap; }}
-    .filters input[type="number"] {{ width: 7em; }}
-    .listing-table details {{ min-width: 100px; }}
-    .listing-table tr.gone td {{ opacity: .5; }}
-    .listing-table tr.gone td:last-child {{ opacity: 1; }}
-    @media (max-width: 900px) {{ .two-up, .chart-grid {{ grid-template-columns: 1fr; }} body {{ padding: 14px; }} }}
-  </style>
+  <style>{_STYLE}</style>
   <script>{get_plotlyjs()}</script>
 </head>
 <body>
   <div class="container">
-    <h1>Housing Monitor Dashboard</h1>
-    <div class="subtitle">{summary['total_listings']} listings collected from property alert emails</div>
-
-    <div class="tabs" role="tablist" aria-label="Dashboard views">
-      <button class="tab-button" id="overview-tab" role="tab" aria-controls="overview-panel" aria-selected="true">Overview</button>
-      <button class="tab-button" id="listings-tab" role="tab" aria-controls="listings-panel" aria-selected="false">All listings ({summary['total_listings']})</button>
-    </div>
+    <header>
+      <div>
+        <h1>Housing monitor</h1>
+        <p class="muted">{summary['total_listings']} listings · {summary['new_emails']} new emails</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Dashboard views">
+        <button class="tab-button" id="overview-tab" role="tab" aria-controls="overview-panel" aria-selected="true">Overview</button>
+        <button class="tab-button" id="listings-tab" role="tab" aria-controls="listings-panel" aria-selected="false">Listings<span class="count">{summary['total_listings']}</span></button>
+      </div>
+    </header>
 
     <section class="tab-panel" id="overview-panel" role="tabpanel" aria-labelledby="overview-tab">
-    <div class="cards">
-      <div class="card"><small>New emails in last run</small><strong>{summary['new_emails']}</strong></div>
-      <div class="card"><small>Unique listings</small><strong>{summary['total_listings']}</strong></div>
-      <div class="card"><small>Avg. price</small><strong>{summary['average_price_chf'] if summary['average_price_chf'] is not None else 'n/a'}</strong></div>
-      <div class="card"><small>Median price</small><strong>{summary['median_price_chf'] if summary['median_price_chf'] is not None else 'n/a'}</strong></div>
-      <div class="card"><small>Avg. rooms</small><strong>{summary['average_rooms'] if summary['average_rooms'] is not None else 'n/a'}</strong></div>
-      <div class="card"><small>Avg. m²</small><strong>{summary['average_surface_m2'] if summary['average_surface_m2'] is not None else 'n/a'}</strong></div>
-      <div class="card"><small>CHF / m²</small><strong>{summary['price_per_m2'] if summary['price_per_m2'] is not None else 'n/a'}</strong></div>
-      <div class="card"><small>Source mix</small><strong>{len(summary['by_source'])}</strong></div>
-    </div>
+      <div class="stats">{stat_cards}</div>
 
-    <p class="map-note">
-      <label for="distance-commune">Distance to</label>
-      <select id="distance-commune" autocomplete="off">{commune_options}</select>
-      Used by every distance in the charts below: straight-line distance to the center of the commune's postal code, approximate for listings without exact coordinates. {unlocated_count} listings have no known location and are left out.
-    </p>
+      <label class="toolbar" title="Straight line to the center of the commune's postal code">
+        Distances from <select id="distance-commune" autocomplete="off">{commune_options}</select>
+      </label>
 
-    <div class="panel wide-panel">
-      <h2>Custom chart</h2>
-      <p class="map-note filters">
-        <label>X <select id="custom-x" autocomplete="off">{_column_options(_CUSTOM_NUMERIC_COLUMNS, "surface")}</select></label>
-        <label>Y <select id="custom-y" autocomplete="off">{_column_options(_CUSTOM_NUMERIC_COLUMNS, "price")}</select></label>
-        <label>Colour <select id="custom-color" autocomplete="off">{_column_options(_CUSTOM_CATEGORY_COLUMNS + _CUSTOM_NUMERIC_COLUMNS, "source", none=True)}</select></label>
-        <label>Shape <select id="custom-shape" autocomplete="off">{_column_options(_CUSTOM_CATEGORY_COLUMNS, none=True)}</select></label><br>
-        <label>X label <input type="text" id="custom-xlabel" value="Surface (m²)" autocomplete="off"></label>
-        <label>Y label <input type="text" id="custom-ylabel" value="Price (CHF)" autocomplete="off"></label>
-        Listings without the X or Y value are left out.
-      </p>
-      <div id="custom-chart"></div>
-    </div>
-
-    <div class="chart-grid">
-      <div class="panel"><h2>Price vs. surface</h2>{price_surface_chart}</div>
-      <div class="panel"><h2>Price vs. rooms</h2>{price_rooms_chart}</div>
-      <div class="panel"><h2>Price per m² vs. surface</h2>{sqm_surface_chart}</div>
-      <div class="panel">
-      <h2>Map of Lausanne and nearby listings</h2>
-      <p class="map-note">Locations are approximate: listings without exact coordinates are spread around the center of their postal code or town (source: swisstopo). The background is a rough sketch; double-click the map to zoom out to all listings. {len(map_data)} shown; {unlocated_count} listings have no mappable location.</p>
-      {_map_chart(map_data)}
+      <div class="panel wide">
+        <h2>Explore</h2>
+        <div class="controls">
+          <label class="field">X<select id="custom-x" autocomplete="off">{_column_options(_CUSTOM_NUMERIC_COLUMNS, "surface")}</select></label>
+          <label class="field">Y<select id="custom-y" autocomplete="off">{_column_options(_CUSTOM_NUMERIC_COLUMNS, "price")}</select></label>
+          <label class="field">Colour<select id="custom-color" autocomplete="off">{_column_options(_CUSTOM_CATEGORY_COLUMNS + _CUSTOM_NUMERIC_COLUMNS, "source", none=True)}</select></label>
+          <label class="field">Shape<select id="custom-shape" autocomplete="off">{_column_options(_CUSTOM_CATEGORY_COLUMNS, none=True)}</select></label>
+          <label class="field">X title<input type="text" id="custom-xlabel" value="Surface (m²)" autocomplete="off"></label>
+          <label class="field">Y title<input type="text" id="custom-ylabel" value="Price (CHF)" autocomplete="off"></label>
+        </div>
+        <div id="custom-chart"></div>
       </div>
-    </div>
 
-    <div class="chart-grid">
-      <div class="panel"><h2>Price vs. distance</h2>{price_distance_chart}</div>
-      <div class="panel"><h2>Price per m² vs. distance</h2>{sqm_distance_chart}</div>
-    </div>
+      <div class="grid">
+        <div class="panel"><h2>Price vs surface</h2>{price_surface_chart}</div>
+        <div class="panel"><h2>Price vs rooms</h2>{price_rooms_chart}</div>
+        <div class="panel"><h2>Price per m² vs surface</h2>{sqm_surface_chart}</div>
+        <div class="panel">
+          <h2>Map</h2>
+          <p class="muted">Approximate locations · {len(map_data)} placed · {unlocated_count} without location</p>
+          {_map_chart(map_data)}
+        </div>
+        <div class="panel"><h2>Price vs distance</h2>{price_distance_chart}</div>
+        <div class="panel"><h2>Price per m² vs distance</h2>{sqm_distance_chart}</div>
+      </div>
 
-    <div class="two-up">
-      <div class="panel">
-        <h2>Price bands</h2>
-        {price_chart}
+      <div class="grid three">
+        <div class="panel"><h2>Price bands</h2>{price_chart}</div>
+        <div class="panel"><h2>Room bands</h2>{room_chart}</div>
+        <div class="panel"><h2>Surface bands</h2>{surface_chart}</div>
       </div>
-      <div class="panel">
-        <h2>Room bands</h2>
-        {room_chart}
-      </div>
-    </div>
-
-    <div class="two-up">
-      <div class="panel">
-        <h2>Surface bands</h2>
-        {surface_chart}
-      </div>
-    </div>
     </section>
 
     <section class="tab-panel" id="listings-panel" role="tabpanel" aria-labelledby="listings-tab" hidden>
       <div class="panel">
-        <h2>All listings</h2>
-        <p class="map-note">
-          <button type="button" id="export-gone">Export gone listings</button>
-          <label><input type="checkbox" id="show-gone" autocomplete="off"> Show gone listings</label> (<span id="gone-count">0</span>)<br>
-          Mark a listing as gone when its link is dead: it disappears from this table, the scatter charts and the map. This browser remembers it. Averages and bar charts change once the exported file is in the data folder and the monitor has run again.
-        </p>
-        <p class="map-note filters">
-          <label>Max price <input type="number" id="filter-max-price" min="0" step="10000" autocomplete="off"></label>
-          <label>Min rooms <input type="number" id="filter-min-rooms" min="0" step="0.5" autocomplete="off"></label>
-          <label>Min surface (m²) <input type="number" id="filter-min-surface" min="0" step="5" autocomplete="off"></label>
-          <label>Max CHF/m² <input type="number" id="filter-max-sqm" min="0" step="500" autocomplete="off"></label>
-          <label>Place contains <input type="search" id="filter-place" autocomplete="off"></label>
+        <div class="controls filters">
+          <label class="field">Max price<input type="number" id="filter-max-price" min="0" step="10000" autocomplete="off"></label>
+          <label class="field">Min rooms<input type="number" id="filter-min-rooms" min="0" step="0.5" autocomplete="off"></label>
+          <label class="field">Min surface<input type="number" id="filter-min-surface" min="0" step="5" autocomplete="off"></label>
+          <label class="field">Max CHF/m²<input type="number" id="filter-max-sqm" min="0" step="500" autocomplete="off"></label>
+          <label class="field">Place<input type="search" id="filter-place" autocomplete="off"></label>
           <button type="button" id="reset-filters">Reset</button>
-          Showing <span id="shown-count">{len(rows)}</span> of {len(rows)}. Click a column title to sort.
-        </p>
+          <span class="muted push"><span id="shown-count">{len(rows)}</span> of {len(rows)}</span>
+        </div>
+        <div class="controls">
+          <label class="check"><input type="checkbox" id="show-gone" autocomplete="off"> Show gone (<span id="gone-count">0</span>)</label>
+          <button type="button" id="export-gone">Export gone</button>
+          <span class="muted push">Gone marks stay in this browser. Put the export in the data folder to drop them on the next run.</span>
+        </div>
         <div class="table-wrap"><table class="listing-table">
-          <thead><tr>{sortable_headers}<th>Details</th><th>Link dead?</th></tr></thead>
-          <tbody>{''.join(rows) if rows else '<tr><td colspan="11">No listing data available.</td></tr>'}</tbody>
+          <thead><tr>{sortable_headers}<th>Details</th><th></th></tr></thead>
+          <tbody>{''.join(rows) if rows else '<tr><td colspan="11" class="empty">No listings yet.</td></tr>'}</tbody>
         </table></div>
       </div>
     </section>
@@ -1079,6 +1132,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
       customPoints.forEach(point => {{ if (point.distances) point.distance = point.distances[event.target.value]; }});
       renderCustomChart();
     }});
+    const chartTheme = {json.dumps({'layout': _PLOT_LAYOUT, 'accent': _ACCENT, 'colorscale': _COLORSCALE})};
     const customPoints = {json.dumps(custom_data, ensure_ascii=False).replace("<", "\\u003c")};
     const customNumericColumns = {json.dumps([key for key, _ in _CUSTOM_NUMERIC_COLUMNS])};
     {_CUSTOM_CHART_SCRIPT}

@@ -128,7 +128,7 @@ def test_corrupt_processed_index_prints_a_warning(tmp_path, capsys):
 def test_dashboard_counts_the_emails_read_in_the_last_run(run, tmp_path):
     def new_emails():
         html = (tmp_path / 'data' / 'artifacts' / 'dashboard.html').read_text(encoding='utf-8')
-        return html.split('New emails in last run</small><strong>')[1].split('<')[0]
+        return html.split(' new emails</p>')[0].split(' · ')[-1]
 
     run(make_alert('<a@x>'), make_alert('<b@x>'))
     assert new_emails() == '2'
@@ -144,7 +144,7 @@ def write_gone_file(tmp_path, content):
 def test_gone_listing_leaves_the_dashboard_until_a_newer_alert(run, tmp_path):
     def dashboard_total():
         html = (tmp_path / 'data' / 'artifacts' / 'dashboard.html').read_text(encoding='utf-8')
-        return html.split('Unique listings</small><strong>')[1].split('<')[0]
+        return html.split(' listings · ')[0].split('>')[-1]
 
     alert = make_alert('<a@x>')
     listings, _ = run(alert)

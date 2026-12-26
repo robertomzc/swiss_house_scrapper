@@ -53,14 +53,14 @@ def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listin
 
     assert dashboard_path == str(output)
     assert summary["new_emails"] == 7
-    assert "<small>New emails in last run</small><strong>7</strong>" in html
+    assert "2 listings · 7 new emails" in html
     assert summary["total_listings"] == 2
     assert "price-surface-chart" in html
     assert "price-rooms-chart" in html
     assert "sqm-surface-chart" in html
     assert "plotly_click" in html
-    assert "1 shown; 1 listings have no mappable location." in html
-    assert "Locations are approximate" in html
+    assert "1 placed · 1 without location" in html
+    assert "Approximate locations" in html
     assert "https://example.com/one" in html
     assert 'href="https://example.com/one"' in html
     assert "Second apartment" in html
@@ -71,7 +71,7 @@ def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listin
     assert "Latest entry" not in html
     assert "Recent listings" not in html
     assert "<h2>Highlights</h2>" not in html
-    assert "Source mix" in html
+    assert "<span>Sources</span><strong>1</strong>" in html
     assert not re.search(r"<script\b[^>]*\bsrc\s*=", html, re.IGNORECASE)
     assert not re.search(r"<link\b[^>]*\bhref\s*=", html, re.IGNORECASE)
     assert not re.search(r"<img\b[^>]*\bsrc\s*=", html, re.IGNORECASE)
@@ -129,7 +129,7 @@ def test_map_supports_other_lausanne_postcode_areas(tmp_path):
     )
     html = page_without_plotly_library(output)
 
-    assert "1 shown; 0 listings have no mappable location." in html
+    assert "1 placed · 0 without location" in html
     [(latitude, _)] = map_points(html)
     assert latitude > 46.51
 
@@ -150,7 +150,7 @@ def test_map_includes_vaud_postcodes_outside_lausanne(tmp_path):
     )
     html = page_without_plotly_library(output)
 
-    assert "1 shown; 0 listings have no mappable location." in html
+    assert "1 placed · 0 without location" in html
     [(latitude, longitude)] = map_points(html)
     assert latitude > 46.56
     assert longitude < 6.55
@@ -168,7 +168,7 @@ def test_map_places_listings_that_only_name_a_known_town(tmp_path):
     )
     html = page_without_plotly_library(output)
 
-    assert "1 shown; 1 listings have no mappable location." in html
+    assert "1 placed · 1 without location" in html
     assert map_points(html) == [(46.544952, 6.600776)]
 
 
