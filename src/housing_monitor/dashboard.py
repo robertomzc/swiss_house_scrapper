@@ -200,10 +200,10 @@ function applyGoneListings() {
   const goneKeys = new Set(listingRows.filter(isGone).map(row => row.dataset.key));
   listingRows.forEach(row => {
     const gone = goneKeys.has(row.dataset.key);
-    row.hidden = gone && !showGone.checked;
     row.classList.toggle('gone', gone);
     row.querySelector('.gone-button').textContent = gone ? 'Undo' : 'Gone';
   });
+  updateRowVisibility();
   document.getElementById('gone-count').textContent = goneKeys.size;
   document.getElementById('export-gone').disabled = !Object.keys(goneListings).length;
 
@@ -238,6 +238,60 @@ document.getElementById('export-gone').addEventListener('click', () => {
 });
 applyGoneListings();
 """
+
+_LISTING_TABLE_SCRIPT = """
+const filterableRows = [...document.querySelectorAll('.listing-table tbody tr[data-place]')];
+const rangeFilters = [
+  ['filter-max-price', 'price', (value, limit) => value <= limit],
+  ['filter-min-rooms', 'rooms', (value, limit) => value >= limit],
+  ['filter-min-surface', 'surface', (value, limit) => value >= limit],
+  ['filter-max-sqm', 'sqm', (value, limit) => value <= limit],
+].map(([id, field, test]) => ({input: document.getElementById(id), field, test}));
+const placeFilter = document.getElementById('filter-place');
+
+// ponytail: a listing without the filtered value is hidden; show it instead if that hides too much.
+const matchesFilters = row => rangeFilters.every(({input, field, test}) =>
+    input.value === '' || (row.dataset[field] !== '' && test(Number(row.dataset[field]), Number(input.value))))
+  && row.dataset.place.includes(placeFilter.value.trim().toLowerCase());
+
+// Charts and the map are not filtered; the gone-listings restyle could do it if needed.
+function updateRowVisibility() {
+  const showGoneRows = document.getElementById('show-gone').checked;
+  filterableRows.forEach(row => {
+    row.hidden = (row.classList.contains('gone') && !showGoneRows) || !matchesFilters(row);
+  });
+  document.getElementById('shown-count').textContent = filterableRows.filter(row => !row.hidden).length;
+}
+
+[...rangeFilters.map(filter => filter.input), placeFilter].forEach(input => input.addEventListener('input', updateRowVisibility));
+document.getElementById('reset-filters').addEventListener('click', () => {
+  [...rangeFilters.map(filter => filter.input), placeFilter].forEach(input => input.value = '');
+  updateRowVisibility();
+});
+
+const tableBody = document.querySelector('.listing-table tbody');
+document.querySelectorAll('.listing-table .sort-button').forEach(button => button.addEventListener('click', () => {
+  const header = button.closest('th');
+  const direction = header.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+  document.querySelectorAll('.listing-table th[aria-sort]').forEach(th => th.removeAttribute('aria-sort'));
+  header.setAttribute('aria-sort', direction);
+  const sign = direction === 'ascending' ? 1 : -1;
+  const sortKey = row => {
+    const cell = row.cells[header.cellIndex];
+    if (cell.dataset.sort !== undefined) return cell.dataset.sort === '' ? null : Number(cell.dataset.sort);
+    const text = cell.textContent.trim();
+    return text === '' || text === '-' ? null : text;
+  };
+  const rows = [...tableBody.rows].map(row => [sortKey(row), row]);
+  rows.sort(([first], [second]) => {
+    if (first === null || second === null) return (first === null) - (second === null);  // unknown last
+    return sign * (typeof first === 'number' ? first - second : first.localeCompare(second, undefined, {numeric: true}));
+  });
+  tableBody.append(...rows.map(([, row]) => row));
+}));
+"""
+
+_SORTABLE_COLUMNS = ("Title / link", "Source", "Address", "NPA", "Price", "Rooms", "Surface (m²)", "CHF/m²", "Days since last seen")
 
 _LISTING_FIELDS = (
     ("Title", "title"),
@@ -379,6 +433,14 @@ def _chart_distances(points: list[dict[str, Any]]) -> dict[str, dict[str, list[f
                 commune: [_distance_to_commune(point, commune) for point in drawn] for commune in _COMMUNE_POSTCODES
             }
     return distances
+
+
+def _sort_value(value: Any) -> str:
+    """The raw number a table cell is sorted and filtered by; empty when unknown."""
+    try:
+        return str(float(value)) if value is not None else ""
+    except (TypeError, ValueError):
+        return ""
 
 
 def _listing_details(record: dict[str, Any]) -> str:
@@ -621,11 +683,21 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
         details = _listing_details(record)
         days_since_seen = _days_since_last_seen(record)
         tooltip = _listing_tooltip(record)
+        rooms = _rooms_for(record)
+        surface = _surface_for(record)
+        price_per_m2 = round(price / surface, 2) if price is not None and surface else None
+        npa = record.get("npa")
         key = str(record.get("property_key") or "")
         row_attributes = gone_button = ""
         if key:
             row_attributes = f' data-key="{escape(key)}" data-last-seen="{escape(str(record.get("last_seen") or ""))}"'
             gone_button = '<button type="button" class="gone-button">Gone</button>'
+        place = " ".join(str(value) for value in (address, record.get("commune"), npa) if value).lower()
+        row_attributes += (
+            f' data-price="{_sort_value(price)}" data-rooms="{_sort_value(rooms)}"'
+            f' data-surface="{_sort_value(surface)}" data-sqm="{_sort_value(price_per_m2)}"'
+            f' data-place="{escape(place)}"'
+        )
         title_cell = escape(title)
         if url:
             title_cell = (
@@ -638,11 +710,12 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
               <td>{title}</td>
               <td>{source}</td>
               <td>{address}</td>
-              <td>{npa}</td>
-              <td>{price}</td>
-              <td>{rooms}</td>
-              <td>{surface}</td>
-              <td class="days-since-seen">{days_since_seen}</td>
+              <td data-sort="{npa_sort}">{npa}</td>
+              <td data-sort="{price_sort}">{price}</td>
+              <td data-sort="{rooms_sort}">{rooms}</td>
+              <td data-sort="{surface_sort}">{surface}</td>
+              <td data-sort="{sqm_sort}">{price_per_m2}</td>
+              <td class="days-since-seen" data-sort="{days_sort}">{days_since_seen}</td>
               <td><details><summary>All details</summary><div class="listing-details">{details}</div></details></td>
               <td>{gone_button}</td>
             </tr>
@@ -652,11 +725,18 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
                 title=title_cell,
                 source=escape(source),
                 address=escape(address),
-                npa=escape(str(record.get("npa") or "-")),
+                npa=escape(str(npa or "-")),
                 price=escape(f"{price:,.0f}" if price is not None else "-"),
-                rooms=escape(str(_rooms_for(record)) if _rooms_for(record) is not None else "-"),
-                surface=escape(str(_surface_for(record)) if _surface_for(record) is not None else "-"),
+                rooms=escape(str(rooms) if rooms is not None else "-"),
+                surface=escape(str(surface) if surface is not None else "-"),
+                price_per_m2=f"{price_per_m2:,.0f}" if price_per_m2 is not None else "-",
                 days_since_seen=days_since_seen if days_since_seen is not None else "-",
+                npa_sort=_sort_value(npa),
+                price_sort=_sort_value(price),
+                rooms_sort=_sort_value(rooms),
+                surface_sort=_sort_value(surface),
+                sqm_sort=_sort_value(price_per_m2),
+                days_sort=_sort_value(days_since_seen),
                 details=details or "<span class='empty'>No additional details</span>",
             )
         )
@@ -666,11 +746,9 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
             "title": title,
             "url": url,
             "price": price,
-            "surface": _surface_for(record),
-            "rooms": _rooms_for(record),
-            "pricePerM2": price / _surface_for(record)
-            if price is not None and _surface_for(record) not in (None, 0)
-            else None,
+            "surface": surface,
+            "rooms": rooms,
+            "pricePerM2": price / surface if price is not None and surface else None,
             "tooltip": tooltip,
         }
         chart_data.append(point)
@@ -700,6 +778,9 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
     )
     sqm_distance_chart = _scatter_chart(
         map_data, "distance", "pricePerM2", "Distance (km)", "Price per m² (CHF)", "sqm-distance-chart", "#ea580c"
+    )
+    sortable_headers = "".join(
+        f'<th><button type="button" class="sort-button">{escape(column)}</button></th>' for column in _SORTABLE_COLUMNS
     )
     commune_options = "".join(
         f'<option value="{commune}"{" selected" if commune == _DEFAULT_COMMUNE else ""}>'
@@ -740,7 +821,13 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
     .map-note {{ color: var(--muted); margin: 0 0 12px; line-height: 1.5; }}
     .listing-details {{ padding: 8px 0; min-width: 220px; line-height: 1.6; }}
     .table-wrap {{ overflow-x: auto; }}
-    .listing-table {{ min-width: 1100px; }}
+    .listing-table {{ min-width: 1200px; }}
+    .sort-button {{ all: unset; cursor: pointer; }}
+    .sort-button:focus-visible {{ outline: 2px solid var(--accent); }}
+    th[aria-sort="ascending"] .sort-button::after {{ content: " ▲"; }}
+    th[aria-sort="descending"] .sort-button::after {{ content: " ▼"; }}
+    .filters label {{ margin-right: 12px; white-space: nowrap; }}
+    .filters input[type="number"] {{ width: 7em; }}
     .listing-table details {{ min-width: 100px; }}
     .listing-table tr.gone td {{ opacity: .5; }}
     .listing-table tr.gone td:last-child {{ opacity: 1; }}
@@ -818,9 +905,18 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
           <label><input type="checkbox" id="show-gone" autocomplete="off"> Show gone listings</label> (<span id="gone-count">0</span>)<br>
           Mark a listing as gone when its link is dead: it disappears from this table, the scatter charts and the map. This browser remembers it. Averages and bar charts change once the exported file is in the data folder and the monitor has run again.
         </p>
+        <p class="map-note filters">
+          <label>Max price <input type="number" id="filter-max-price" min="0" step="10000" autocomplete="off"></label>
+          <label>Min rooms <input type="number" id="filter-min-rooms" min="0" step="0.5" autocomplete="off"></label>
+          <label>Min surface (m²) <input type="number" id="filter-min-surface" min="0" step="5" autocomplete="off"></label>
+          <label>Max CHF/m² <input type="number" id="filter-max-sqm" min="0" step="500" autocomplete="off"></label>
+          <label>Place contains <input type="search" id="filter-place" autocomplete="off"></label>
+          <button type="button" id="reset-filters">Reset</button>
+          Showing <span id="shown-count">{len(rows)}</span> of {len(rows)}. Click a column title to sort.
+        </p>
         <div class="table-wrap"><table class="listing-table">
-          <thead><tr><th>Title / link</th><th>Source</th><th>Address</th><th>NPA</th><th>Price</th><th>Rooms</th><th>Surface (m²)</th><th>Days since last seen</th><th>Details</th><th>Link dead?</th></tr></thead>
-          <tbody>{''.join(rows) if rows else '<tr><td colspan="10">No listing data available.</td></tr>'}</tbody>
+          <thead><tr>{sortable_headers}<th>Details</th><th>Link dead?</th></tr></thead>
+          <tbody>{''.join(rows) if rows else '<tr><td colspan="11">No listing data available.</td></tr>'}</tbody>
         </table></div>
       </div>
     </section>
@@ -840,6 +936,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
         Plotly.update(chartId, {{x: [distances[event.target.value]]}}, {{'xaxis.autorange': true}});
       }}
     }});
+    {_LISTING_TABLE_SCRIPT}
     {_GONE_LISTINGS_SCRIPT}
   </script>
 </body>

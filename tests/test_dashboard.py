@@ -78,15 +78,15 @@ def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listin
     assert not re.search(r"@import|url\(\s*['\"]?https?://|fetch\(|XMLHttpRequest", html, re.IGNORECASE)
     assert "maplibre" not in html.lower()
     assert "openfreemap" not in html.lower()
-    assert "<th>Land (m²)</th>" not in html
-    assert "<th>Year built</th>" not in html
-    assert "<td>800,000</td>" in html
+    assert "Land (m²)</button>" not in html
+    assert "Year built</button>" not in html
+    assert '<td data-sort="800000.0">800,000</td>' in html
     assert "Listing URL:" not in html
     assert "Current price:" in html
     assert "800,000 CHF" in html
     assert "<strong>Postal code:</strong> 1000" in html
-    assert "<th>NPA</th>" in html
-    assert "<td>1000</td>" in html
+    assert 'class="sort-button">NPA</button>' in html
+    assert '<td data-sort="1000.0">1000</td>' in html
     [(latitude, _)] = map_points(html)
     assert latitude > 46.53
 
@@ -222,9 +222,9 @@ def test_days_since_last_seen_replaces_the_active_column(tmp_path):
     )
     html = page_without_plotly_library(output)
 
-    assert "<th>Days since last seen</th>" in html
-    assert '<td class="days-since-seen">3</td>' in html
-    assert '<td class="days-since-seen">-</td>' in html
+    assert '<button type="button" class="sort-button">Days since last seen</button>' in html
+    assert '<td class="days-since-seen" data-sort="3.0">3</td>' in html
+    assert '<td class="days-since-seen" data-sort="">-</td>' in html
     assert "Active" not in html
 
 
@@ -287,7 +287,33 @@ def test_rows_and_chart_points_carry_the_key_used_to_mark_them_as_gone(tmp_path)
     generate_dashboard([listing, {"title": "No key"}], str(output))
     html = page_without_plotly_library(output)
 
-    assert '<tr data-key="site|&quot;&gt;&lt;b&gt;" data-last-seen="2026-12-01T00:00:00+00:00">' in html
+    assert '<tr data-key="site|&quot;&gt;&lt;b&gt;" data-last-seen="2026-12-01T00:00:00+00:00" ' in html
     assert html.count('class="gone-button"') == 1
     assert '"><b>' not in html
     assert re.search(r'"ids":\["site\|', html)
+
+
+def test_listing_table_can_be_sorted_and_filtered(tmp_path):
+    output = tmp_path / "dashboard.html"
+
+    generate_dashboard(
+        [
+            {"title": "Flat", "address": 'Rue "A", 1009 Pully', "commune": "Pully", "rooms": 3.5,
+             "surface_m2": 80, "price": 1000000},
+            {"title": "No surface", "price": 900000},
+        ],
+        str(output),
+    )
+    html = page_without_plotly_library(output)
+
+    assert (
+        'data-price="1000000.0" data-rooms="3.5" data-surface="80.0" data-sqm="12500.0"'
+        ' data-place="rue &quot;a&quot;, 1009 pully pully 1009"'
+    ) in html
+    assert '<td data-sort="1000000.0">1,000,000</td>' in html
+    assert '<td data-sort="12500.0">12,500</td>' in html
+    assert 'data-surface="" data-sqm=""' in html
+    assert html.count('<td data-sort="">-</td>') >= 2  # surface and CHF/m² of the second listing
+    assert '<button type="button" class="sort-button">CHF/m²</button>' in html
+    for filter_id in ("filter-max-price", "filter-min-rooms", "filter-min-surface", "filter-max-sqm", "filter-place"):
+        assert f'id="{filter_id}"' in html

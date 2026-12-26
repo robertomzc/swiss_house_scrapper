@@ -43,6 +43,8 @@ poetry run housing-monitor
 
 The pipeline generates `data/artifacts/dashboard.html` with price/surface and price/room charts, a map of Lausanne, charts of price and price per m² against the straight-line distance to a commune chosen in a dropdown, summary histograms (drawn with Plotly), and an all-listings table. The dashboard can be opened directly as a `file://` URL. It works offline; only listing links need internet. The map background is a rough built-in sketch of the lake and Lausanne. Locations inferred from a postcode or town name are approximate, while exact coordinates are used when available. Click a point to open its listing.
 
+In the "All listings" tab, click a column title to sort (unknown values go last), and use the filters above the table (max price, min rooms, min surface, max CHF/m², place) to narrow the list. A listing missing a filtered value is hidden. The filters apply to the table only, not to the charts or map.
+
 ### Hiding listings that are gone
 Most sites block automatic link checks, so dead listings are marked by hand:
 1. In the "All listings" tab, click "Gone" on a listing whose link is dead. It disappears from the table, scatter charts and map. Only this browser remembers it, until you export.
