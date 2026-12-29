@@ -262,6 +262,7 @@ details[open] summary { color: var(--text); }
 .listing-table .gone-button { height: 28px; font-size: .8rem; }
 .listing-table tr.gone td { opacity: .45; }
 .listing-table tr.gone td:last-child { opacity: 1; }
+dialog { max-width: 420px; padding: 20px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
 @media (max-width: 860px) {
   .grid, .grid.three { grid-template-columns: 1fr; }
   .container { padding: 20px 14px 48px; }
@@ -269,10 +270,7 @@ details[open] summary { color: var(--text); }
 """
 
 _OPEN_LISTING_ON_CLICK = """
-document.getElementById('{plot_id}').on('plotly_click', event => {
-  const url = event.points[0].customdata;
-  if (url) window.open(url, '_blank', 'noopener');
-});
+document.getElementById('{plot_id}').on('plotly_click', event => openListing(event));
 """
 
 _GONE_LISTINGS_SCRIPT = """
@@ -314,16 +312,45 @@ function applyGoneListings() {
   });
 }
 
-listingRows.forEach(row => row.querySelector('.gone-button').addEventListener('click', () => {
-  if (isGone(row)) delete goneListings[row.dataset.key];
-  else goneListings[row.dataset.key] = new Date().toISOString();
+async function toggleGone(row) {
+  const key = row.dataset.key;
+  const markedAt = isGone(row) ? null : new Date().toISOString();
+  if (location.protocol !== 'file:') {
+    try {
+      const response = await fetch('/gone', {method: 'POST', body: JSON.stringify({key, marked_at: markedAt})});
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    } catch (error) {
+      alert(`The change was not saved (${error.message}). Check the terminal running housing-dashboard.`);
+      return;
+    }
+  }
+  if (markedAt === null) delete goneListings[key];
+  else goneListings[key] = markedAt;
   try {
     localStorage.setItem(goneStorageKey, JSON.stringify(goneListings));
   } catch (error) {
     alert('This browser could not save the change. Export the gone listings before closing the page.');
   }
   applyGoneListings();
-}));
+}
+listingRows.forEach(row => row.querySelector('.gone-button').addEventListener('click', () => toggleGone(row)));
+
+const goneDialog = document.getElementById('gone-dialog');
+let dialogRow = null;
+function openListing(event) {
+  const [url, key] = event.points[0].customdata ?? [];
+  if (!url) return;
+  window.open(url, '_blank', 'noopener');
+  dialogRow = listingRows.find(row => row.dataset.key === key);
+  if (!dialogRow || isGone(dialogRow) || goneDialog.open) return;
+  const [title, , address, , price] = [...dialogRow.cells].map(cell => cell.textContent.trim());
+  document.getElementById('gone-dialog-listing').textContent = `${title} · ${address} · ${price === '-' ? 'no price' : `${price} CHF`}`;
+  goneDialog.returnValue = '';  // Esc keeps the previous answer otherwise
+  goneDialog.showModal();
+}
+goneDialog.addEventListener('close', () => {
+  if (goneDialog.returnValue === 'gone') toggleGone(dialogRow);
+});
 showGone.addEventListener('change', applyGoneListings);
 document.getElementById('export-gone').addEventListener('click', () => {
   const link = document.createElement('a');
@@ -422,7 +449,7 @@ function renderCustomChart() {
       type: 'scatter', mode: 'markers', name: group.name, showlegend: group.name !== '',
       x: group.points.map(point => point[x]),
       y: group.points.map(point => point[y]),
-      customdata: group.points.map(point => point.url),
+      customdata: group.points.map(point => [point.url, point.key]),
       text: group.points.map(point => point.tooltip),
       hovertemplate: '%{text}<extra></extra>',
       marker: {
@@ -445,10 +472,7 @@ function renderCustomChart() {
   }, {displaylogo: false, responsive: true});
   if (!customChart.dataset.clickBound) {
     customChart.dataset.clickBound = 'true';
-    customChart.on('plotly_click', event => {
-      const url = event.points[0].customdata;
-      if (url) window.open(url, '_blank', 'noopener');
-    });
+    customChart.on('plotly_click', openListing);
   }
 }
 
@@ -811,7 +835,7 @@ def _listing_markers(points: list[dict[str, Any]], x_key: str, y_key: str, marke
         x=[point[x_key] for point in points],
         y=[point[y_key] for point in points],
         ids=[point["key"] for point in points],
-        customdata=[point["url"] for point in points],
+        customdata=[[point["url"], point["key"]] for point in points],
         text=[point["tooltip"] for point in points],
         hovertemplate="%{text}<extra></extra>",
         mode="markers",
@@ -1106,7 +1130,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
         <div class="controls">
           <label class="check"><input type="checkbox" id="show-gone" autocomplete="off"> Show gone (<span id="gone-count">0</span>)</label>
           <button type="button" id="export-gone">Export gone</button>
-          <span class="muted push">Gone marks stay in this browser. Put the export in the data folder to drop them on the next run.</span>
+          <span class="muted push">With housing-dashboard, gone marks are saved at once. Opened as a file, they stay in this browser: put the export in the data folder.</span>
         </div>
         <div class="table-wrap"><table class="listing-table">
           <thead><tr>{sortable_headers}<th>Details</th><th></th></tr></thead>
@@ -1115,6 +1139,16 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
       </div>
     </section>
   </div>
+  <dialog id="gone-dialog" aria-labelledby="gone-dialog-title">
+    <form method="dialog">
+      <h2 id="gone-dialog-title">Is this listing still there?</h2>
+      <p class="muted" id="gone-dialog-listing"></p>
+      <div class="controls">
+        <button value="">Still there</button>
+        <button value="gone">Gone</button>
+      </div>
+    </form>
+  </dialog>
   <script>
     document.querySelectorAll('.tab-button').forEach(button => {{
       button.addEventListener('click', () => {{

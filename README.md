@@ -28,21 +28,28 @@ Copy `.env.example` to `.env` and fill in your address and a Gmail app password.
 poetry run housing-monitor
 poetry run pytest
 ```
-Then open `data/artifacts/dashboard.html`. It is one file that works offline, except for the links to the listings.
+Then start the dashboard and open http://localhost:8000:
+```bash
+poetry run housing-dashboard
+```
+It is only reachable from your own computer. You can also open `data/artifacts/dashboard.html` directly: it is one file that works offline, except for the links to the listings, but gone marks are then not saved to `listings.json`.
 
 ## The dashboard
 - Charts of price against surface and rooms, price and price per m² against the distance to a commune you pick, and a few histograms.
 - A rough map of Lausanne with the listings. Positions come from the postcode or town, so they are approximate.
-- Click a point to open the listing.
+- Click a point to open the listing in a new tab. The dashboard then asks if it is still there. Points whose alert had no link do nothing.
 - An "All listings" table. Click a column title to sort; use the filters above it (max price, min rooms, min surface, max CHF/m², place). Filters only affect the table. A listing missing a filtered value is hidden, for example Properstar alerts have no surface.
 
 ### Hiding listings that are gone
-Sites block automatic link checks, so you mark dead listings by hand:
-1. In the "All listings" tab, click "Gone" on a dead listing. Your browser remembers it.
-2. Click "Export gone listings" and move the downloaded `gone_listings.json` into `data/artifacts/`.
-3. Run the pipeline. The listings become inactive and disappear from the whole dashboard.
+Sites block automatic link checks, so you mark dead listings by hand. With `housing-dashboard` running:
+1. Click a point in a chart or on the map, and check the listing in the new tab.
+2. Back in the dashboard, click "Gone" in the dialog. The "Gone" button in the "Listings" tab does the same.
 
-To undo before importing, tick "Show gone listings" and click "Undo". After importing, delete the entry from `gone_listings.json` and set `is_active` to `true` in `listings.json`. A listing also comes back if a newer alert arrives for it.
+The listing gets `"is_active": false` in `listings.json` at once, and its points disappear. The mark is also kept in `gone_listings.json`. The totals, averages and band charts change on the next pipeline run.
+
+To undo before the next pipeline run, tick "Show gone" in the "Listings" tab and click "Undo". After it, delete the entry from `gone_listings.json` and set `is_active` to `true` in `listings.json`. A listing also comes back if a newer alert arrives for it.
+
+If you opened the dashboard as a file, marks stay in that browser. Click "Export gone", move the downloaded `gone_listings.json` into `data/artifacts/` (it replaces the marks already there) and run the pipeline.
 
 ## Good to know
 - **Same listing or not:** sites are kept separate, so a flat on two sites appears twice. Within a site, the site's listing ID is used when the link has one. Otherwise address, rooms and surface (or title) are compared. If an alert has no link, two similar flats can be mixed up.
@@ -58,5 +65,6 @@ Gmail is the only source. To rebuild everything (after a parser fix, for example
 ## Code map
 - `src/housing_monitor/pipeline.py`: the main flow
 - `src/housing_monitor/dashboard.py`: the dashboard
+- `src/housing_monitor/server.py`: serves the dashboard and saves the gone marks
 - `src/housing_monitor/email_ingestion/`: Gmail access (`imap_client.py`), one parser per site (`parsers/`), the listing model (`model.py`), JSON storage (`storage.py`) and the processed-email index (`archives.py`)
 - `config.yaml`: label, file paths, price and room limits

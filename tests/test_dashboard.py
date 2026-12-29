@@ -75,7 +75,7 @@ def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listin
     assert not re.search(r"<script\b[^>]*\bsrc\s*=", html, re.IGNORECASE)
     assert not re.search(r"<link\b[^>]*\bhref\s*=", html, re.IGNORECASE)
     assert not re.search(r"<img\b[^>]*\bsrc\s*=", html, re.IGNORECASE)
-    assert not re.search(r"@import|url\(\s*['\"]?https?://|fetch\(|XMLHttpRequest", html, re.IGNORECASE)
+    assert not re.search(r"@import|url\(\s*['\"]?https?://|fetch\((?!'/gone')|XMLHttpRequest", html, re.IGNORECASE)
     assert "maplibre" not in html.lower()
     assert "openfreemap" not in html.lower()
     assert "Land (m²)</button>" not in html
@@ -292,6 +292,18 @@ def test_rows_and_chart_points_carry_the_key_used_to_mark_them_as_gone(tmp_path)
     assert html.count('class="gone-button"') == 1
     assert '"><b>' not in html
     assert re.search(r'"ids":\["site\|', html)
+
+
+def test_chart_points_carry_the_link_and_key_for_the_gone_dialog(tmp_path):
+    output = tmp_path / "dashboard.html"
+    listing = {"url": "https://example.com/1", "property_key": "site|1", "rooms": 3, "surface_m2": 80, "price": 900000}
+
+    generate_dashboard([listing], str(output))
+    html = page_without_plotly_library(output)
+
+    [customdata] = set(re.findall(r'"customdata":(\[\[.*?\]\])', html))
+    assert json.loads(customdata) == [["https://example.com/1", "site|1"]]
+    assert '<dialog id="gone-dialog"' in html
 
 
 def test_listing_table_can_be_sorted_and_filtered(tmp_path):
