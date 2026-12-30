@@ -178,8 +178,7 @@ def main():
     save_processed_messages(seen_index, processed_path)
 
     dashboard_path = cfg.get('dashboard_path', 'data/artifacts/dashboard.html')
-    active_listings = {key: listing for key, listing in listings.items() if listing.is_active}
-    generated_dashboard, _ = generate_dashboard(active_listings, output_path=dashboard_path, new_emails=len(seen_index) - already_processed)
+    generated_dashboard, _ = generate_dashboard(listings, output_path=dashboard_path, new_emails=len(seen_index) - already_processed)
     print(f'Generated dashboard: {generated_dashboard}')
 
     print(f'\nSummary ({len(listings)} listings):')

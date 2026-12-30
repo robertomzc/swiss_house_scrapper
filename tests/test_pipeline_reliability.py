@@ -141,10 +141,11 @@ def write_gone_file(tmp_path, content):
     path.write_text(content, encoding='utf-8')
 
 
-def test_gone_listing_leaves_the_dashboard_until_a_newer_alert(run, tmp_path):
-    def dashboard_total():
+def test_gone_listing_stays_gone_until_a_newer_alert(run, tmp_path):
+    def dashboard():
+        """The active count in the header, and whether a row is drawn as gone."""
         html = (tmp_path / 'data' / 'artifacts' / 'dashboard.html').read_text(encoding='utf-8')
-        return html.split(' listings · ')[0].split('>')[-1]
+        return html.split(' listings · ')[0].split('>')[-1], ' data-gone ' in html
 
     alert = make_alert('<a@x>')
     listings, _ = run(alert)
@@ -153,11 +154,17 @@ def test_gone_listing_leaves_the_dashboard_until_a_newer_alert(run, tmp_path):
 
     listings, _ = run(alert)
     assert [listing.is_active for listing in listings.values()] == [False]
-    assert dashboard_total() == '0'
+    assert dashboard() == ('0', True)
+
+    for name in ('listings.json', 'processed_messages.json'):  # rebuild everything from the emails
+        (tmp_path / 'data' / 'artifacts' / name).unlink()
+    listings, _ = run(alert)
+    assert [listing.is_active for listing in listings.values()] == [False]
+    assert dashboard() == ('0', True)
 
     listings, _ = run(alert, make_alert('<b@x>', date='Thu, 22 Oct 2026 08:00:00 +0000'))
     assert [listing.is_active for listing in listings.values()] == [True]
-    assert dashboard_total() == '1'
+    assert dashboard() == ('1', False)
 
 
 @pytest.mark.parametrize('content', ['{broken', '[]', '{"key": 5}', '{"key": "yesterday"}'])

@@ -178,6 +178,7 @@ _ACCENT = "#2f6f5e"
 # Low to high: green, sand, rust.
 _COLORSCALE = [[0, _ACCENT], [0.5, "#e9c46a"], [1, "#c2410c"]]
 # Shared by every chart, the custom one included.
+_GONE_MARKER = {"symbol": "circle-open", "color": "#a8a29e", "size": 10, "line": {"width": 2}}
 _PLOT_LAYOUT = {
     "font": {"family": _FONT, "size": 12, "color": "#78716c"},
     "paper_bgcolor": "rgba(0,0,0,0)",
@@ -276,17 +277,25 @@ document.getElementById('{plot_id}').on('plotly_click', event => openListing(eve
 _GONE_LISTINGS_SCRIPT = """
 const goneStorageKey = 'housing-monitor-gone-listings';
 const listingRows = [...document.querySelectorAll('tr[data-key]')];
-const showGone = document.getElementById('show-gone');
+const hideGone = document.getElementById('hide-gone');
 const originalY = new Map();
-let goneListings = {};
+// The user's clicks: the time of a mark, or null for an undo.
+let goneChanges = {};
 try {
-  goneListings = JSON.parse(localStorage.getItem(goneStorageKey)) || {};
+  goneChanges = JSON.parse(localStorage.getItem(goneStorageKey)) || {};
 } catch (error) {
   console.warn('Could not read the gone listings', error);
 }
+// Listings already gone at the last pipeline run, then the clicks on top.
+// ponytail: an undo stored here also beats a newer mark made in another browser; store its date if that happens.
+const goneListings = {
+  ...Object.fromEntries(listingRows.filter(row => 'gone' in row.dataset).map(row => [row.dataset.key, row.dataset.lastSeen])),
+  ...goneChanges,
+};
+const exportableGone = () => Object.fromEntries(Object.entries(goneListings).filter(([, markedAt]) => markedAt !== null));
 
 // An alert received after the mark means the listing is back.
-const isGone = row => Object.hasOwn(goneListings, row.dataset.key)
+const isGone = row => Boolean(goneListings[row.dataset.key])
   && !(Date.parse(row.dataset.lastSeen) > Date.parse(goneListings[row.dataset.key]));
 
 function applyGoneListings() {
@@ -299,16 +308,32 @@ function applyGoneListings() {
   updateRowVisibility();
   renderCustomChart();
   document.getElementById('gone-count').textContent = goneKeys.size;
-  document.getElementById('export-gone').disabled = !Object.keys(goneListings).length;
+  document.getElementById('export-gone').disabled = !Object.keys(exportableGone()).length;
 
+  // Gone points leave their trace and are drawn again, as grey circles, in an extra one.
   document.querySelectorAll('.js-plotly-plot').forEach(chart => {
-    if (!originalY.has(chart)) originalY.set(chart, chart.data.map(trace => trace.y));
+    const overlay = chart.data.findIndex(trace => trace.meta === 'gone');
+    if (overlay >= 0) Plotly.deleteTraces(chart, overlay);
     const traces = chart.data.map((_, index) => index).filter(index => chart.data[index].ids);
     if (!traces.length) return;
-    const y = traces.map(index => originalY.get(chart)[index].map(
-      (value, point) => goneKeys.has(chart.data[index].ids[point]) && !showGone.checked ? null : value
-    ));
+    if (!originalY.has(chart)) originalY.set(chart, chart.data.map(trace => trace.y));
+    const gone = {x: [], y: [], customdata: [], text: []};
+    const y = traces.map(index => originalY.get(chart)[index].map((value, point) => {
+      const trace = chart.data[index];
+      if (!goneKeys.has(trace.ids[point])) return value;
+      gone.x.push(trace.x[point]);
+      gone.y.push(value);
+      gone.customdata.push(trace.customdata[point]);
+      gone.text.push(trace.text[point]);
+      return null;
+    }));
     Plotly.restyle(chart, {y}, traces);
+    if (!hideGone.checked && gone.x.length) {
+      Plotly.addTraces(chart, {
+        ...gone, type: 'scatter', mode: 'markers', meta: 'gone',
+        hovertemplate: '%{text}<extra></extra>', marker: chartTheme.goneMarker,
+      });
+    }
   });
 }
 
@@ -324,10 +349,9 @@ async function toggleGone(row) {
       return;
     }
   }
-  if (markedAt === null) delete goneListings[key];
-  else goneListings[key] = markedAt;
+  goneListings[key] = goneChanges[key] = markedAt;
   try {
-    localStorage.setItem(goneStorageKey, JSON.stringify(goneListings));
+    localStorage.setItem(goneStorageKey, JSON.stringify(goneChanges));
   } catch (error) {
     alert('This browser could not save the change. Export the gone listings before closing the page.');
   }
@@ -351,10 +375,10 @@ function openListing(event) {
 goneDialog.addEventListener('close', () => {
   if (goneDialog.returnValue === 'gone') toggleGone(dialogRow);
 });
-showGone.addEventListener('change', applyGoneListings);
+hideGone.addEventListener('change', applyGoneListings);
 document.getElementById('export-gone').addEventListener('click', () => {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(goneListings, null, 2)], {type: 'application/json'}));
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(exportableGone(), null, 2)], {type: 'application/json'}));
   link.download = 'gone_listings.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -377,11 +401,11 @@ const matchesFilters = row => rangeFilters.every(({input, field, test}) =>
     input.value === '' || (row.dataset[field] !== '' && test(Number(row.dataset[field]), Number(input.value))))
   && row.dataset.place.includes(placeFilter.value.trim().toLowerCase());
 
-// Charts and the map are not filtered; the gone-listings restyle could do it if needed.
+// Charts and the map are not filtered; the gone-listings redraw could do it if needed.
 function updateRowVisibility() {
-  const showGoneRows = document.getElementById('show-gone').checked;
+  const hideGoneRows = document.getElementById('hide-gone').checked;
   filterableRows.forEach(row => {
-    row.hidden = (row.classList.contains('gone') && !showGoneRows) || !matchesFilters(row);
+    row.hidden = (row.classList.contains('gone') && hideGoneRows) || !matchesFilters(row);
   });
   document.getElementById('shown-count').textContent = filterableRows.filter(row => !row.hidden).length;
 }
@@ -427,9 +451,10 @@ const pick = (list, values, value) => list[values.indexOf(value) % list.length];
 function renderCustomChart() {
   const [x, y, color, shape] = ['x', 'y', 'color', 'shape'].map(name => customField(name).value);
   const colorByNumber = customNumericColumns.includes(color);
-  const goneKeys = document.getElementById('show-gone').checked
-    ? new Set() : new Set([...document.querySelectorAll('tr.gone')].map(row => row.dataset.key));
-  const points = customPoints.filter(point => point[x] != null && point[y] != null && !goneKeys.has(point.key));
+  const goneKeys = new Set([...document.querySelectorAll('tr.gone')].map(row => row.dataset.key));
+  const drawn = customPoints.filter(point => point[x] != null && point[y] != null);
+  const points = drawn.filter(point => !goneKeys.has(point.key));
+  const gonePoints = document.getElementById('hide-gone').checked ? [] : drawn.filter(point => goneKeys.has(point.key));
   const colors = color && !colorByNumber ? categoriesOf(color) : [];
   const shapes = shape ? categoriesOf(shape) : [];
   const colorValues = colorByNumber ? points.map(point => point[color]).filter(value => value != null) : [];
@@ -463,6 +488,17 @@ function renderCustomChart() {
         } : {color: group.colorCategory === null ? chartTheme.accent : pick(customPalette, colors, group.colorCategory)}),
       },
     }));
+  if (gonePoints.length) {
+    traces.push({
+      type: 'scatter', mode: 'markers', name: 'Gone', showlegend: true,
+      x: gonePoints.map(point => point[x]),
+      y: gonePoints.map(point => point[y]),
+      customdata: gonePoints.map(point => [point.url, point.key]),
+      text: gonePoints.map(point => point.tooltip),
+      hovertemplate: '%{text}<extra></extra>',
+      marker: chartTheme.goneMarker,
+    });
+  }
   const layout = chartTheme.layout;
   Plotly.react(customChart, traces, {
     ...layout, height: 440, hovermode: 'closest', margin: {...layout.margin, t: 36},
@@ -760,6 +796,7 @@ def summarize_listings(listings: Any, new_emails: int = 0) -> dict[str, Any]:
         listings = data
 
     records = _as_listing_records(listings.values() if isinstance(listings, dict) else listings)
+    records = [record for record in records if record.get("is_active", True)]
     valid_prices = [value for value in (_price_for(record) for record in records) if value is not None]
     valid_rooms = [value for value in (_rooms_for(record) for record in records) if value is not None]
     valid_surface = [value for value in (_surface_for(record) for record in records) if value is not None]
@@ -927,6 +964,8 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
         if key:
             row_attributes = f' data-key="{escape(key)}" data-last-seen="{escape(str(record.get("last_seen") or ""))}"'
             gone_button = '<button type="button" class="gone-button">Gone</button>'
+            if not record.get("is_active", True):
+                row_attributes += " data-gone"
         place = " ".join(str(value) for value in (address, record.get("commune"), npa) if value).lower()
         row_attributes += (
             f' data-price="{_sort_value(price)}" data-rooms="{_sort_value(rooms)}"'
@@ -1076,6 +1115,8 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
       </div>
     </header>
 
+    <label class="check"><input type="checkbox" id="hide-gone" autocomplete="off"> <span>Hide gone (<span id="gone-count">0</span>)</span></label>
+
     <section class="tab-panel" id="overview-panel" role="tabpanel" aria-labelledby="overview-tab">
       <div class="stats">{stat_cards}</div>
 
@@ -1128,7 +1169,6 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
           <span class="muted push"><span id="shown-count">{len(rows)}</span> of {len(rows)}</span>
         </div>
         <div class="controls">
-          <label class="check"><input type="checkbox" id="show-gone" autocomplete="off"> Show gone (<span id="gone-count">0</span>)</label>
           <button type="button" id="export-gone">Export gone</button>
           <span class="muted push">With housing-dashboard, gone marks are saved at once. Opened as a file, they stay in this browser: put the export in the data folder.</span>
         </div>
@@ -1161,12 +1201,13 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
     const chartDistances = {json.dumps(_chart_distances(map_data), ensure_ascii=False)};
     document.getElementById('distance-commune').addEventListener('change', event => {{
       for (const [chartId, distances] of Object.entries(chartDistances)) {{
-        Plotly.update(chartId, {{x: [distances[event.target.value]]}}, {{'xaxis.autorange': true}});
+        Plotly.update(chartId, {{x: [distances[event.target.value]]}}, {{'xaxis.autorange': true}}, [0]);
       }}
+      applyGoneListings();
       customPoints.forEach(point => {{ if (point.distances) point.distance = point.distances[event.target.value]; }});
       renderCustomChart();
     }});
-    const chartTheme = {json.dumps({'layout': _PLOT_LAYOUT, 'accent': _ACCENT, 'colorscale': _COLORSCALE})};
+    const chartTheme = {json.dumps({'layout': _PLOT_LAYOUT, 'accent': _ACCENT, 'colorscale': _COLORSCALE, 'goneMarker': _GONE_MARKER})};
     const customPoints = {json.dumps(custom_data, ensure_ascii=False).replace("<", "\\u003c")};
     const customNumericColumns = {json.dumps([key for key, _ in _CUSTOM_NUMERIC_COLUMNS])};
     {_CUSTOM_CHART_SCRIPT}

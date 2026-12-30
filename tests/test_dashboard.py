@@ -53,8 +53,8 @@ def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listin
 
     assert dashboard_path == str(output)
     assert summary["new_emails"] == 7
-    assert "2 listings · 7 new emails" in html
-    assert summary["total_listings"] == 2
+    assert "1 listings · 7 new emails" in html
+    assert summary["total_listings"] == 1
     assert "price-surface-chart" in html
     assert "price-rooms-chart" in html
     assert "sqm-surface-chart" in html
@@ -304,6 +304,19 @@ def test_chart_points_carry_the_link_and_key_for_the_gone_dialog(tmp_path):
     [customdata] = set(re.findall(r'"customdata":(\[\[.*?\]\])', html))
     assert json.loads(customdata) == [["https://example.com/1", "site|1"]]
     assert '<dialog id="gone-dialog"' in html
+
+
+def test_gone_listings_are_drawn_but_not_counted(tmp_path):
+    output = tmp_path / "dashboard.html"
+    listing = {"property_key": "site|1", "rooms": 3, "surface_m2": 80, "price": 900000}
+    gone = {**listing, "property_key": "site|2", "price": 500000, "is_active": False}
+
+    _, summary = generate_dashboard([listing, gone], str(output))
+    html = page_without_plotly_library(output)
+
+    assert (summary["total_listings"], summary["median_price_chf"]) == (1, 900000)
+    assert html.count(" data-gone ") == 1
+    assert re.search(r'"ids":\["site\|1","site\|2"\]', html)
 
 
 def test_listing_table_can_be_sorted_and_filtered(tmp_path):

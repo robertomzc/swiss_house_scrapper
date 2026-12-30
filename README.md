@@ -45,9 +45,9 @@ Sites block automatic link checks, so you mark dead listings by hand. With `hous
 1. Click a point in a chart or on the map, and check the listing in the new tab.
 2. Back in the dashboard, click "Gone" in the dialog. The "Gone" button in the "Listings" tab does the same.
 
-The listing gets `"is_active": false` in `listings.json` at once, and its points disappear. The mark is also kept in `gone_listings.json`. The totals, averages and band charts change on the next pipeline run.
+The listing gets `"is_active": false` in `listings.json` at once, and its points turn into grey circles. The mark is also kept in `gone_listings.json`, so it stays after a pipeline run, even when `listings.json` is rebuilt. Tick "Hide gone" to hide these listings. They don't count in the totals, averages and band charts, which change on the next pipeline run.
 
-To undo before the next pipeline run, tick "Show gone" in the "Listings" tab and click "Undo". After it, delete the entry from `gone_listings.json` and set `is_active` to `true` in `listings.json`. A listing also comes back if a newer alert arrives for it.
+To undo, click "Undo" on its row in the "Listings" tab. A listing also comes back if a newer alert arrives for it.
 
 If you opened the dashboard as a file, marks stay in that browser. Click "Export gone", move the downloaded `gone_listings.json` into `data/artifacts/` (it replaces the marks already there) and run the pipeline.
 
