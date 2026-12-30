@@ -75,7 +75,7 @@ def test_generate_dashboard_is_self_contained_and_includes_charts_map_and_listin
     assert not re.search(r"<script\b[^>]*\bsrc\s*=", html, re.IGNORECASE)
     assert not re.search(r"<link\b[^>]*\bhref\s*=", html, re.IGNORECASE)
     assert not re.search(r"<img\b[^>]*\bsrc\s*=", html, re.IGNORECASE)
-    assert not re.search(r"@import|url\(\s*['\"]?https?://|fetch\((?!'/gone')|XMLHttpRequest", html, re.IGNORECASE)
+    assert not re.search(r"@import|url\(\s*['\"]?https?://|fetch\((?!'/(gone|favourites)')|XMLHttpRequest", html, re.IGNORECASE)
     assert "maplibre" not in html.lower()
     assert "openfreemap" not in html.lower()
     assert "Land (m²)</button>" not in html
@@ -290,6 +290,9 @@ def test_rows_and_chart_points_carry_the_key_used_to_mark_them_as_gone(tmp_path)
 
     assert '<tr data-key="site|&quot;&gt;&lt;b&gt;" data-last-seen="2026-12-01T00:00:00+00:00" ' in html
     assert html.count('class="gone-button"') == 1
+    assert html.count('class="star-button"') == 1
+    assert 'id="filter-favourites"' in html
+    assert '"favouriteMarker": {"symbol": "star"' in html
     assert '"><b>' not in html
     assert re.search(r'"ids":\["site\|', html)
 

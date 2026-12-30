@@ -38,7 +38,7 @@ It is only reachable from your own computer. You can also open `data/artifacts/d
 - Charts of price against surface and rooms, price and price per m² against the distance to a commune you pick, and a few histograms.
 - A rough map of Lausanne with the listings. Positions come from the postcode or town, so they are approximate.
 - Click a point to open the listing in a new tab. The dashboard then asks if it is still there. Points whose alert had no link do nothing.
-- An "All listings" table. Click a column title to sort; use the filters above it (max price, min rooms, min surface, max CHF/m², place). Filters only affect the table. A listing missing a filtered value is hidden, for example Properstar alerts have no surface.
+- An "All listings" table. Click a column title to sort; use the filters above it (max price, min rooms, min surface, max CHF/m², place, favourites only). Filters only affect the table. A listing missing a filtered value is hidden, for example Properstar alerts have no surface.
 
 ### Hiding listings that are gone
 Sites block automatic link checks, so you mark dead listings by hand. With `housing-dashboard` running:
@@ -50,6 +50,21 @@ The listing gets `"is_active": false` in `listings.json` at once, and its points
 To undo, click "Undo" on its row in the "Listings" tab. A listing also comes back if a newer alert arrives for it.
 
 If you opened the dashboard as a file, marks stay in that browser. Click "Export gone", move the downloaded `gone_listings.json` into `data/artifacts/` (it replaces the marks already there) and run the pipeline.
+
+### Favourites
+With `housing-dashboard` running, click ☆ on a row in the "Listings" tab, or "Add to favourites" in the dialog after clicking a point. The star is saved at once in `data/artifacts/favourites.json`, with the title, address, price, rooms, surface, source and link of the listing, so the file reads on its own. Favourites show as orange stars in the charts and on the map. Tick "Favourites only" to see just them in the table. Click ★ to remove one.
+
+Opened as a file, the dashboard can't show or change favourites.
+
+## Private data
+`data/artifacts/` is ignored by this public repository. Listing links contain tokens from the alert emails, so the folder is its own git repository, linked to the private `robertomzc/swiss_house_data`. To share the favourites, commit and push from there:
+```bash
+cd data/artifacts
+git add favourites.json
+git commit -m "Update favourites"
+git push -u origin main
+```
+On another computer, clone it into the folder: `git clone git@github.com:robertomzc/swiss_house_data.git data/artifacts`.
 
 ## Good to know
 - **Same listing or not:** sites are kept separate, so a flat on two sites appears twice. Within a site, the site's listing ID is used when the link has one. Otherwise address, rooms and surface (or title) are compared. If an alert has no link, two similar flats can be mixed up.
@@ -65,6 +80,6 @@ Gmail is the only source. To rebuild everything (after a parser fix, for example
 ## Code map
 - `src/housing_monitor/pipeline.py`: the main flow
 - `src/housing_monitor/dashboard.py`: the dashboard
-- `src/housing_monitor/server.py`: serves the dashboard and saves the gone marks
+- `src/housing_monitor/server.py`: serves the dashboard and saves the gone marks and favourites
 - `src/housing_monitor/email_ingestion/`: Gmail access (`imap_client.py`), one parser per site (`parsers/`), the listing model (`model.py`), JSON storage (`storage.py`) and the processed-email index (`archives.py`)
 - `config.yaml`: label, file paths, price and room limits

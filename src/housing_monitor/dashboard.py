@@ -179,6 +179,7 @@ _ACCENT = "#2f6f5e"
 _COLORSCALE = [[0, _ACCENT], [0.5, "#e9c46a"], [1, "#c2410c"]]
 # Shared by every chart, the custom one included.
 _GONE_MARKER = {"symbol": "circle-open", "color": "#a8a29e", "size": 10, "line": {"width": 2}}
+_FAVOURITE_MARKER = {"symbol": "star", "color": "#d97706", "size": 16, "line": {"color": "white", "width": 1}}
 _PLOT_LAYOUT = {
     "font": {"family": _FONT, "size": 12, "color": "#78716c"},
     "paper_bgcolor": "rgba(0,0,0,0)",
@@ -260,7 +261,8 @@ details summary { color: var(--muted); cursor: pointer; }
 details[open] summary { color: var(--text); }
 .listing-details { min-width: 240px; padding-top: 6px; color: var(--muted); line-height: 1.6; }
 .listing-details strong { color: var(--text); font-weight: 500; }
-.listing-table .gone-button { height: 28px; font-size: .8rem; }
+.listing-table .gone-button, .listing-table .star-button { height: 28px; font-size: .8rem; }
+.star-button[aria-pressed="true"] { color: #d97706; }
 .listing-table tr.gone td { opacity: .45; }
 .listing-table tr.gone td:last-child { opacity: 1; }
 dialog { max-width: 420px; padding: 20px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
@@ -298,7 +300,7 @@ const exportableGone = () => Object.fromEntries(Object.entries(goneListings).fil
 const isGone = row => Boolean(goneListings[row.dataset.key])
   && !(Date.parse(row.dataset.lastSeen) > Date.parse(goneListings[row.dataset.key]));
 
-function applyGoneListings() {
+function applyMarks() {
   const goneKeys = new Set(listingRows.filter(isGone).map(row => row.dataset.key));
   listingRows.forEach(row => {
     const gone = goneKeys.has(row.dataset.key);
@@ -310,29 +312,33 @@ function applyGoneListings() {
   document.getElementById('gone-count').textContent = goneKeys.size;
   document.getElementById('export-gone').disabled = !Object.keys(exportableGone()).length;
 
-  // Gone points leave their trace and are drawn again, as grey circles, in an extra one.
+  // Gone and favourite points leave their trace and are drawn again, as grey circles or stars, in extra ones.
+  const starredKeys = new Set(listingRows.filter(row => row.classList.contains('favourite')).map(row => row.dataset.key));
   document.querySelectorAll('.js-plotly-plot').forEach(chart => {
-    const overlay = chart.data.findIndex(trace => trace.meta === 'gone');
-    if (overlay >= 0) Plotly.deleteTraces(chart, overlay);
+    const overlays = chart.data.map((_, index) => index).filter(index => ['gone', 'favourite'].includes(chart.data[index].meta));
+    if (overlays.length) Plotly.deleteTraces(chart, overlays);
     const traces = chart.data.map((_, index) => index).filter(index => chart.data[index].ids);
     if (!traces.length) return;
     if (!originalY.has(chart)) originalY.set(chart, chart.data.map(trace => trace.y));
     const gone = {x: [], y: [], customdata: [], text: []};
+    const favourite = {x: [], y: [], customdata: [], text: []};
     const y = traces.map(index => originalY.get(chart)[index].map((value, point) => {
       const trace = chart.data[index];
-      if (!goneKeys.has(trace.ids[point])) return value;
-      gone.x.push(trace.x[point]);
-      gone.y.push(value);
-      gone.customdata.push(trace.customdata[point]);
-      gone.text.push(trace.text[point]);
+      const key = trace.ids[point];
+      const overlay = goneKeys.has(key) ? gone : starredKeys.has(key) ? favourite : null;
+      if (!overlay) return value;
+      overlay.x.push(trace.x[point]);
+      overlay.y.push(value);
+      overlay.customdata.push(trace.customdata[point]);
+      overlay.text.push(trace.text[point]);
       return null;
     }));
     Plotly.restyle(chart, {y}, traces);
-    if (!hideGone.checked && gone.x.length) {
-      Plotly.addTraces(chart, {
-        ...gone, type: 'scatter', mode: 'markers', meta: 'gone',
-        hovertemplate: '%{text}<extra></extra>', marker: chartTheme.goneMarker,
-      });
+    const extra = [];
+    if (!hideGone.checked && gone.x.length) extra.push({...gone, meta: 'gone', marker: chartTheme.goneMarker});
+    if (favourite.x.length) extra.push({...favourite, meta: 'favourite', marker: chartTheme.favouriteMarker});
+    if (extra.length) {
+      Plotly.addTraces(chart, extra.map(trace => ({...trace, type: 'scatter', mode: 'markers', hovertemplate: '%{text}<extra></extra>'})));
     }
   });
 }
@@ -355,7 +361,7 @@ async function toggleGone(row) {
   } catch (error) {
     alert('This browser could not save the change. Export the gone listings before closing the page.');
   }
-  applyGoneListings();
+  applyMarks();
 }
 listingRows.forEach(row => row.querySelector('.gone-button').addEventListener('click', () => toggleGone(row)));
 
@@ -367,15 +373,17 @@ function openListing(event) {
   window.open(url, '_blank', 'noopener');
   dialogRow = listingRows.find(row => row.dataset.key === key);
   if (!dialogRow || isGone(dialogRow) || goneDialog.open) return;
-  const [title, , address, , price] = [...dialogRow.cells].map(cell => cell.textContent.trim());
+  const [, title, , address, , price] = [...dialogRow.cells].map(cell => cell.textContent.trim());
+  document.getElementById('dialog-favourite').textContent = dialogRow.classList.contains('favourite') ? 'Remove favourite' : 'Add to favourites';
   document.getElementById('gone-dialog-listing').textContent = `${title} · ${address} · ${price === '-' ? 'no price' : `${price} CHF`}`;
   goneDialog.returnValue = '';  // Esc keeps the previous answer otherwise
   goneDialog.showModal();
 }
 goneDialog.addEventListener('close', () => {
   if (goneDialog.returnValue === 'gone') toggleGone(dialogRow);
+  if (goneDialog.returnValue === 'favourite') toggleFavourite(dialogRow.dataset.key);
 });
-hideGone.addEventListener('change', applyGoneListings);
+hideGone.addEventListener('change', applyMarks);
 document.getElementById('export-gone').addEventListener('click', () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(exportableGone(), null, 2)], {type: 'application/json'}));
@@ -383,7 +391,51 @@ document.getElementById('export-gone').addEventListener('click', () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });
-applyGoneListings();
+applyMarks();
+"""
+
+_FAVOURITES_SCRIPT = """
+const favouriteKeys = new Set();
+const canSaveFavourites = location.protocol !== 'file:';
+
+function applyFavourites() {
+  listingRows.forEach(row => {
+    const starred = favouriteKeys.has(row.dataset.key);
+    row.classList.toggle('favourite', starred);
+    const button = row.querySelector('.star-button');
+    button.textContent = starred ? '★' : '☆';
+    button.setAttribute('aria-pressed', String(starred));
+  });
+  document.getElementById('favourite-count').textContent = listingRows.filter(row => row.classList.contains('favourite')).length;
+  applyMarks();
+}
+
+async function toggleFavourite(key) {
+  const starred = !favouriteKeys.has(key);
+  try {
+    const response = await fetch('/favourites', {method: 'POST', body: JSON.stringify({key, starred})});
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  } catch (error) {
+    alert(`The favourite was not saved (${error.message}). Check the terminal running housing-dashboard.`);
+    return;
+  }
+  starred ? favouriteKeys.add(key) : favouriteKeys.delete(key);
+  applyFavourites();
+}
+
+listingRows.forEach(row => {
+  const button = row.querySelector('.star-button');
+  button.addEventListener('click', () => toggleFavourite(row.dataset.key));
+  button.disabled = !canSaveFavourites;
+});
+document.getElementById('dialog-favourite').disabled = !canSaveFavourites;
+// Read at each load: stars are saved by housing-dashboard, not in this page.
+if (canSaveFavourites) {
+  fetch('/favourites')
+    .then(response => response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`)))
+    .then(saved => { Object.keys(saved).forEach(key => favouriteKeys.add(key)); applyFavourites(); })
+    .catch(error => alert(`The favourites could not be loaded (${error.message}).`));
+}
 """
 
 _LISTING_TABLE_SCRIPT = """
@@ -395,11 +447,13 @@ const rangeFilters = [
   ['filter-max-sqm', 'sqm', (value, limit) => value <= limit],
 ].map(([id, field, test]) => ({input: document.getElementById(id), field, test}));
 const placeFilter = document.getElementById('filter-place');
+const favouritesOnly = document.getElementById('filter-favourites');
 
 // ponytail: a listing without the filtered value is hidden; show it instead if that hides too much.
 const matchesFilters = row => rangeFilters.every(({input, field, test}) =>
     input.value === '' || (row.dataset[field] !== '' && test(Number(row.dataset[field]), Number(input.value))))
-  && row.dataset.place.includes(placeFilter.value.trim().toLowerCase());
+  && row.dataset.place.includes(placeFilter.value.trim().toLowerCase())
+  && (!favouritesOnly.checked || row.classList.contains('favourite'));
 
 // Charts and the map are not filtered; the gone-listings redraw could do it if needed.
 function updateRowVisibility() {
@@ -410,9 +464,10 @@ function updateRowVisibility() {
   document.getElementById('shown-count').textContent = filterableRows.filter(row => !row.hidden).length;
 }
 
-[...rangeFilters.map(filter => filter.input), placeFilter].forEach(input => input.addEventListener('input', updateRowVisibility));
+[...rangeFilters.map(filter => filter.input), placeFilter, favouritesOnly].forEach(input => input.addEventListener('input', updateRowVisibility));
 document.getElementById('reset-filters').addEventListener('click', () => {
   [...rangeFilters.map(filter => filter.input), placeFilter].forEach(input => input.value = '');
+  favouritesOnly.checked = false;
   updateRowVisibility();
 });
 
@@ -453,8 +508,10 @@ function renderCustomChart() {
   const colorByNumber = customNumericColumns.includes(color);
   const goneKeys = new Set([...document.querySelectorAll('tr.gone')].map(row => row.dataset.key));
   const drawn = customPoints.filter(point => point[x] != null && point[y] != null);
-  const points = drawn.filter(point => !goneKeys.has(point.key));
+  const starredKeys = new Set([...document.querySelectorAll('tr.favourite')].map(row => row.dataset.key));
+  const points = drawn.filter(point => !goneKeys.has(point.key) && !starredKeys.has(point.key));
   const gonePoints = document.getElementById('hide-gone').checked ? [] : drawn.filter(point => goneKeys.has(point.key));
+  const starredPoints = drawn.filter(point => !goneKeys.has(point.key) && starredKeys.has(point.key));
   const colors = color && !colorByNumber ? categoriesOf(color) : [];
   const shapes = shape ? categoriesOf(shape) : [];
   const colorValues = colorByNumber ? points.map(point => point[color]).filter(value => value != null) : [];
@@ -488,17 +545,17 @@ function renderCustomChart() {
         } : {color: group.colorCategory === null ? chartTheme.accent : pick(customPalette, colors, group.colorCategory)}),
       },
     }));
-  if (gonePoints.length) {
-    traces.push({
-      type: 'scatter', mode: 'markers', name: 'Gone', showlegend: true,
-      x: gonePoints.map(point => point[x]),
-      y: gonePoints.map(point => point[y]),
-      customdata: gonePoints.map(point => [point.url, point.key]),
-      text: gonePoints.map(point => point.tooltip),
-      hovertemplate: '%{text}<extra></extra>',
-      marker: chartTheme.goneMarker,
-    });
-  }
+  const markedTrace = (name, marked, marker) => ({
+    type: 'scatter', mode: 'markers', name, showlegend: true,
+    x: marked.map(point => point[x]),
+    y: marked.map(point => point[y]),
+    customdata: marked.map(point => [point.url, point.key]),
+    text: marked.map(point => point.tooltip),
+    hovertemplate: '%{text}<extra></extra>',
+    marker,
+  });
+  if (gonePoints.length) traces.push(markedTrace('Gone', gonePoints, chartTheme.goneMarker));
+  if (starredPoints.length) traces.push(markedTrace('Favourites', starredPoints, chartTheme.favouriteMarker));
   const layout = chartTheme.layout;
   Plotly.react(customChart, traces, {
     ...layout, height: 440, hovermode: 'closest', margin: {...layout.margin, t: 36},
@@ -960,10 +1017,11 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
         price_per_m2 = round(price / surface, 2) if price is not None and surface else None
         npa = record.get("npa")
         key = str(record.get("property_key") or "")
-        row_attributes = gone_button = ""
+        row_attributes = gone_button = star_button = ""
         if key:
             row_attributes = f' data-key="{escape(key)}" data-last-seen="{escape(str(record.get("last_seen") or ""))}"'
             gone_button = '<button type="button" class="gone-button">Gone</button>'
+            star_button = '<button type="button" class="star-button" aria-label="Favourite" aria-pressed="false">☆</button>'
             if not record.get("is_active", True):
                 row_attributes += " data-gone"
         place = " ".join(str(value) for value in (address, record.get("commune"), npa) if value).lower()
@@ -981,6 +1039,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
         rows.append(
             """
             <tr{row_attributes}>
+              <td>{star_button}</td>
               <td>{title}</td>
               <td>{source}</td>
               <td>{address}</td>
@@ -996,6 +1055,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
             """.format(
                 row_attributes=row_attributes,
                 gone_button=gone_button,
+                star_button=star_button,
                 title=title_cell,
                 source=escape(source),
                 address=escape(address),
@@ -1165,16 +1225,17 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
           <label class="field">Min surface<input type="number" id="filter-min-surface" min="0" step="5" autocomplete="off"></label>
           <label class="field">Max CHF/m²<input type="number" id="filter-max-sqm" min="0" step="500" autocomplete="off"></label>
           <label class="field">Place<input type="search" id="filter-place" autocomplete="off"></label>
+          <label class="check"><input type="checkbox" id="filter-favourites" autocomplete="off"> Favourites only (<span id="favourite-count">0</span>)</label>
           <button type="button" id="reset-filters">Reset</button>
           <span class="muted push"><span id="shown-count">{len(rows)}</span> of {len(rows)}</span>
         </div>
         <div class="controls">
           <button type="button" id="export-gone">Export gone</button>
-          <span class="muted push">With housing-dashboard, gone marks are saved at once. Opened as a file, they stay in this browser: put the export in the data folder.</span>
+          <span class="muted push">With housing-dashboard, gone marks and favourites are saved at once. Opened as a file, favourites can't be changed and gone marks stay in this browser: put the export in the data folder.</span>
         </div>
         <div class="table-wrap"><table class="listing-table">
-          <thead><tr>{sortable_headers}<th>Details</th><th></th></tr></thead>
-          <tbody>{''.join(rows) if rows else '<tr><td colspan="11" class="empty">No listings yet.</td></tr>'}</tbody>
+          <thead><tr><th aria-label="Favourite"></th>{sortable_headers}<th>Details</th><th></th></tr></thead>
+          <tbody>{''.join(rows) if rows else '<tr><td colspan="12" class="empty">No listings yet.</td></tr>'}</tbody>
         </table></div>
       </div>
     </section>
@@ -1186,6 +1247,7 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
       <div class="controls">
         <button value="">Still there</button>
         <button value="gone">Gone</button>
+        <button value="favourite" id="dialog-favourite">Add to favourites</button>
       </div>
     </form>
   </dialog>
@@ -1203,16 +1265,17 @@ def generate_dashboard(listings: Any, output_path: str | None = None, new_emails
       for (const [chartId, distances] of Object.entries(chartDistances)) {{
         Plotly.update(chartId, {{x: [distances[event.target.value]]}}, {{'xaxis.autorange': true}}, [0]);
       }}
-      applyGoneListings();
+      applyMarks();
       customPoints.forEach(point => {{ if (point.distances) point.distance = point.distances[event.target.value]; }});
       renderCustomChart();
     }});
-    const chartTheme = {json.dumps({'layout': _PLOT_LAYOUT, 'accent': _ACCENT, 'colorscale': _COLORSCALE, 'goneMarker': _GONE_MARKER})};
+    const chartTheme = {json.dumps({'layout': _PLOT_LAYOUT, 'accent': _ACCENT, 'colorscale': _COLORSCALE, 'goneMarker': _GONE_MARKER, 'favouriteMarker': _FAVOURITE_MARKER})};
     const customPoints = {json.dumps(custom_data, ensure_ascii=False).replace("<", "\\u003c")};
     const customNumericColumns = {json.dumps([key for key, _ in _CUSTOM_NUMERIC_COLUMNS])};
     {_CUSTOM_CHART_SCRIPT}
     {_LISTING_TABLE_SCRIPT}
     {_GONE_LISTINGS_SCRIPT}
+    {_FAVOURITES_SCRIPT}
   </script>
 </body>
 </html>

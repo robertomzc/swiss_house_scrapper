@@ -2,8 +2,6 @@
 .pytest_cache/
 __pycache__/
 *.env
-data/artifacts/dashboard.html
-data/artifacts/listings.json
-data/artifacts/gone_listings.json
-data/artifacts/processed_messages.json
+# Listing data, kept in the private repository robertomzc/swiss_house_data.
+data/artifacts/
 data/sample_emails/
